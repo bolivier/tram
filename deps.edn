@@ -27,10 +27,15 @@
               :main-opts  ["-m" "clj-kondo.main"]}
   :build     {:extra-deps {io.github.clojure/tools.build {:mvn/version "0.9.6"}}
               :ns-default build}
-  :deploy    {:exec-args  {:artifact       "target/tram.jar"
-                           :installer      :remote
-                           :sign-releases? false}
-              :exec-fn    deps-deploy.deps-deploy/deploy
+  :deploy    {:exec-args
+              {:artifact "target/tram.jar"
+               :installer :remote
+               :pom-file
+               "target/classes/META-INF/maven/org.clojars.bolivier/tram/pom.xml"
+
+               :sign-releases? false}
+
+              :exec-fn deps-deploy.deps-deploy/deploy
               :extra-deps {slipset/deps-deploy {:mvn/version "RELEASE"}}}
   ;; promesa is test-only: the browser test harness uses it, the runtime
   ;; must not — the dist bundle budget rules it out (see the rhizome plan).

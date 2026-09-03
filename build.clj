@@ -20,6 +20,14 @@
 (def uber-file
   "target/tram.jar")
 
+;; Clojars rejects a pom with no license.
+(def license
+  [[:licenses
+    [:license
+     [:name "MIT License"]
+     [:url "https://opensource.org/license/mit"]
+     [:distribution "repo"]]]])
+
 (defn clean [_]
   (b/delete {:path "pom.xml"})
   (b/delete {:path "target"}))
@@ -30,6 +38,7 @@
                 :lib       lib
                 :version   version
                 :basis     basis
+                :pom-data  license
                 :src-dirs  ["src/main" "src/bb_compatible"]})
   (b/copy-dir {:src-dirs   ["src/main" "src/bb_compatible"]
                :target-dir class-dir})

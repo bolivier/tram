@@ -55,7 +55,7 @@ Both apps ship `models/file.clj`, a Malli schema for a multipart upload. Neither
 app does anything with it. Multipart parsing already happens in the wire-format
 group, so uploads arrive and then dead-end.
 
-This is the protocol to write first:
+This is the service to write first, as `services/storage.clj` in the app:
 
 ```clojure
 (defprotocol Storage
@@ -65,11 +65,9 @@ This is the protocol to write first:
   (delete! [this key]))
 ```
 
-Disk for dev and test, S3 for production. Two implementations, so the seam is
-real by the rule in `CLAUDE.md`. Tram already has the pattern in
-`tram.sse/StreamSource`, where the framework accepts a channel or a seq and the
-app adds its own. Storage is the same shape with a far more common need behind
-it.
+Disk for dev, S3 for production. Two implementations, so the seam is real by
+the rule in `CLAUDE.md`. The protocol stays in the app. Tram promotes it to the
+framework only after real apps repeat it.
 
 ## What else is missing
 
@@ -86,7 +84,7 @@ it.
   there is no app section. Every service added will re-invent secret reading.
 - **Test doubles.** Tests hit real SQLite, which works. An app with S3 needs a
   fake, and without a protocol there is no fake to write. `rapid-test.*` covers
-  HTML only.
+  HTML only. Fakes live under `test/`. Their exact place is open.
 - **Error taxonomy.** `tram.errors` has one function. Once services exist, an S3
   timeout needs a defined shape for the exception interceptor to map.
 
@@ -97,15 +95,20 @@ it.
    `config.clj` as the normal way to add a service. Bind a
    `tram.vars/*components*` var alongside `*req*` if views and services should
    skip threading it.
-2. **Framework protocols with a dev implementation included.**
-   `tram.storage/Storage`, `tram.mail/Mailer`, `tram.cache/Cache`,
-   `tram.queue/Queue`. Ship disk, log, atom, and in-thread versions so a new app
-   runs with zero external services. Production swaps the component.
+2. **App-owned protocols.** Each service defines its own protocol in the app.
+   The framework ships no `Storage`, `Mailer`, `Cache`, or `Queue` protocol yet.
+   It promotes one only after real apps repeat it.
 3. **Split `concerns/`.** Move interceptors to `interceptors/`. Move the page fn
-   next to views. Give the leftover domain logic a real home, `services/`: code
-   that talks to something outside the process, plus the operations that compose
-   a model and a service. That name also frees `concern` to mean only what
+   next to views. Move code that talks to something outside the process to
+   `services/`. A service namespace holds a protocol and its real
+   implementation. That name also frees `concern` to mean only what
    `CONTEXT.md` says it means.
+4. **A domain logic layer.** Operations like `register-new-account` and
+   `get-authenticated-user` are internal. They touch models and nothing outside
+   the process, so they are not services. `models/` could hold them, but it
+   would grow without bound. They move to `domain/`, one namespace per noun,
+   such as `domain/accounts.clj`. A domain namespace holds both queries and
+   writes. The `!` suffix tells them apart.
 
 Storage is the right first cut. It has a schema already written, an input path
 already parsed, and two implementations that are both genuinely needed.

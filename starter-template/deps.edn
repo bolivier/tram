@@ -6,7 +6,8 @@
                                                              :git/tag
                                                              "v2023.04.30.01"}}
                        :extra-paths ["dev"]
-                       :jvm-opts    ["-DTRAM_ENV=development"]}
+                       :jvm-opts    ["-DTRAM_ENV=development"
+                                     "-Djdk.attach.allowAttachSelf"]}
            :test      {:extra-deps {lambdaisland/kaocha         {:mvn/version
                                                                  "1.91.1392"}
                                     nubank/matcher-combinators  {:mvn/version

@@ -187,3 +187,20 @@ The write side of an open stream. It renders an event, frames it, and puts it on
 the wire, and it reports when the client has gone. One implementation per http
 server.
 _Avoid_: sink (rhizome's error sink already owns that word), writer, connection
+
+### Application structure
+
+**service**:
+App code that talks to something outside the process, such as S3, a mailer, or
+a third-party API. A service namespace lives in `services/` and holds a protocol
+and its real implementation. Test implementations live under `test/`. Logic that
+touches only models belongs in the domain, not a service.
+_Avoid_: adapter, port, client, integration, concern (a concern-group is a
+pipeline term)
+
+**domain**:
+App code that holds internal business logic, both queries and writes over
+models. It does no I/O outside the process; that belongs to a service. The
+domain lives in `domain/`, one namespace per noun, such as `domain/accounts.clj`.
+_Avoid_: actions, operations, commands, queries (each names only one direction),
+contexts (the interceptor context map owns that word), business, logic

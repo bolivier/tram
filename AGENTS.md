@@ -7,8 +7,8 @@ truth; `CLAUDE.md` is a symlink to this file.
 
 Tram is an opinionated Clojure web framework (early alpha) for rapid application
 development, inspired by Ruby on Rails. It wraps Toucan2 (ORM), Reitit
-(routing), Selmer + huff2 (templates/HTML), and Integrant (dependency injection)
-into a batteries-included stack, plus a `tram` CLI for scaffolding.
+(routing), Selmer + rhizome (templates/HTML), and Integrant (dependency
+injection) into a batteries-included stack, plus a `tram` CLI for scaffolding.
 
 The design goal: sensible defaults where every component is easy to extend or
 swap for your own version.
@@ -116,7 +116,7 @@ CLI under `tram-cli.*`.
 | Migrations   | Migratus                                                    |
 | Routing      | Reitit                                                      |
 | HTTP server  | http-kit                                                    |
-| Templates    | Selmer; huff2 (hiccup → HTML, bolivier fork)               |
+| Templates    | Selmer; `rhizome.html` (hiccup → HTML, vendored)           |
 | DI/lifecycle | Integrant + integrant-repl                                 |
 | Schema       | Malli                                                       |
 | Multimethods | Methodical (extensible dispatch)                           |
