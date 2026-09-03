@@ -21,6 +21,7 @@
   "target/tram.jar")
 
 (defn clean [_]
+  (b/delete {:path "pom.xml"})
   (b/delete {:path "target"}))
 
 (defn jar [_]
