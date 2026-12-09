@@ -40,8 +40,7 @@
       (if (empty? files)
         {:body         (pr-str (dom/form->map form))
          :content-type "application/edn"}
-        {:body (form-data form
-                          files)}))))
+        {:body (form-data form files)}))))
 
 (defn content-type
   "The response's media type, without its parameters."
@@ -77,11 +76,9 @@
                      :as   _command}]
   (when event
     (.preventDefault event))
-  (let [{:keys [body content-type]} (when (not= :get
-                                                method)
+  (let [{:keys [body content-type]} (when (not= :get method)
                                       (request-body el))
-        token  (when (not= :get
-                           method)
+        token  (when (not= :get method)
                  (dom/csrf-token))
         params (cond-> {:method  (str/upper-case (name method))
                         :headers (cond-> {"rhizome-request" "true"}
@@ -144,4 +141,14 @@
       (js/console.warn
         "rhizome: dropped a response element, no element on the page has id"
         (pr-str (.-id element))
+        element))))
+
+(defmethod execute :dom/append
+  [{:dom/keys [content container-id]}]
+  (doseq [element (parse-fragment content)]
+    (if-let [target (js/document.getElementById container-id)]
+      (.appendChild target element)
+      (js/console.warn
+        "rhizome: dropped a response element, no element on the page has id"
+        (pr-str container-id)
         element))))

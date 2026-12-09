@@ -22,18 +22,14 @@
   [root attribute]
   (let [selector    (attribute-selector attribute)
         descendants (array-seq (.querySelectorAll root selector))]
-    (if (and (element? root)
-             (.matches root
-                       selector))
-      (cons root
-            descendants)
+    (if (and (element? root) (.matches root selector))
+      (cons root descendants)
       descendants)))
 
 (defn closest-form [el]
   (if (= "FORM" (.-tagName el))
     el
-    (.closest el
-              "form")))
+    (.closest el "form")))
 
 (def ^:private unsubmittable-types
   "Control types a browser leaves out of a form submission, plus `file`, which
@@ -60,8 +56,7 @@
   [control]
   (cond
     (= "select-multiple" (.-type control))
-    (mapv #(.-value %)
-      (array-seq (.-selectedOptions control)))
+    (mapv #(.-value %) (array-seq (.-selectedOptions control)))
 
     (contains? numeric-types (.-type control))
     (let [number (.-valueAsNumber control)]
@@ -85,10 +80,8 @@
   [control]
   (cond
     (checkbox? control) (.-checked control)
-
     (file-control? control)
-    (let [names (mapv #(.-name %)
-                  (array-seq (.-files control)))]
+    (let [names (mapv #(.-name %) (array-seq (.-files control)))]
       (case (count names)
         0 nil
         1 (first names)
@@ -103,15 +96,16 @@
   value leaves it alone."
   [control value]
   (cond
-    (checkbox? control)     (set! (.-checked control)
-                                  (boolean value))
-    (file-control? control) (when (nil? value)
-                              (set! (.-value control)
-                                    ""))
-    :else                   (set! (.-value control)
-                                  (if (nil? value)
-                                    ""
-                                    value))))
+    (checkbox? control) (set! (.-checked control) (boolean value))
+    (file-control? control)
+    (when (nil? value)
+      (set! (.-value control) ""))
+
+    :else
+    (set! (.-value control)
+          (if (nil? value)
+            ""
+            value))))
 
 (def ^:private declared-types
   #{:int :vector :set [:vector :int] [:set :int]})
@@ -125,20 +119,22 @@
         type  (first types)]
     (cond
       (< 1 (count types))
-      (throw (ex-info "rhizome: controls sharing a name declare different rz/types"
-                      {:name field-name :types types}))
+      (throw (ex-info
+               "rhizome: controls sharing a name declare different rz/types"
+               {:name  field-name
+                :types types}))
 
-      (and (some? type)
-           (not (contains? declared-types type)))
+      (and (some? type) (not (contains? declared-types type)))
       (throw (ex-info "rhizome: unknown rz/type"
-                      {:name field-name :type type}))
+                      {:name field-name
+                       :type type}))
 
       :else type)))
 
 (defn- collection-kind [type controls]
   (cond
-    (contains? #{:vector :set} type)               type
-    (vector? type)                                 (first type)
+    (contains? #{:vector :set} type) type
+    (vector? type) (first type)
     (= "select-multiple" (.-type (first controls))) :vector))
 
 (defn- element-type [type]
@@ -153,9 +149,9 @@
                    (js/Number value))
                  value)]
     (cond
-      (= "" value)                     nil
+      (= "" value) nil
       (js/Number.isSafeInteger number) number
-      :else                            value)))
+      :else value)))
 
 (defn- cast-value [element-type value]
   (if (= :int element-type)
@@ -168,18 +164,21 @@
 (defn- collected-values [control]
   (cond
     (= "select-multiple" (.-type control)) (control-value control)
-    (checkable? control)                   (when (.-checked control)
-                                             [(.-value control)])
-    :else                                  [(control-value control)]))
+    (checkable? control)
+    (when (.-checked control)
+      [(.-value control)])
+
+    :else [(control-value control)]))
 
 (defn- single-value [controls]
   (let [control (first controls)]
     (cond
       (= "radio" (.-type control))
-      (some #(when (.-checked %) (.-value %)) controls)
+      (some #(when (.-checked %)
+               (.-value %))
+            controls)
 
-      (and (checkbox? control)
-           (not (.hasAttribute control "value")))
+      (and (checkbox? control) (not (.hasAttribute control "value")))
       (.-checked control)
 
       (checkbox? control)
@@ -194,22 +193,26 @@
         cast (partial cast-value (element-type type))]
     (cond
       kind
-      (into (if (= :set kind) #{} [])
-            (comp (mapcat collected-values)
-                  (map cast))
+      (into (if (= :set kind)
+              #{}
+              [])
+            (comp (mapcat collected-values) (map cast))
             controls)
 
-      (and (< 1 (count controls))
-           (not-every? #(= "radio" (.-type %)) controls))
-      (throw (ex-info "rhizome: controls sharing a name need a collection rz/type"
-                      {:name field-name}))
+      (and (< 1 (count controls)) (not-every? #(= "radio" (.-type %)) controls))
+      (throw (ex-info
+               "rhizome: controls sharing a name need a collection rz/type"
+               {:name field-name}))
 
       :else (cast (single-value controls)))))
 
 (defn- field-key [field-name]
   (let [k (keyword field-name)]
-    (if (= k (try (edn/read-string (pr-str k))
-                  (catch :default _ nil)))
+    (if (= k
+           (try
+             (edn/read-string (pr-str k))
+             (catch :default _
+               nil)))
       k
       (throw (ex-info "rhizome: a field name must read back as an edn keyword"
                       {:name field-name})))))
@@ -222,10 +225,9 @@
   and its `rz/type`, as the rhizome spec's FormEncoding contract lays out."
   [form]
   (into {}
-        (map (fn [[field-name controls]]
-               [(field-key field-name) (field-value field-name controls)]))
-        (group-by control-name
-                  (filter field? (array-seq (.-elements form))))))
+        (map (fn [[field-name controls]] [(field-key field-name)
+                                          (field-value field-name controls)]))
+        (group-by control-name (filter field? (array-seq (.-elements form))))))
 
 (defn form->files
   "A form's file controls as a map of keyword name to a vector of `File`s.
@@ -239,8 +241,7 @@
                       (.-disabled control)
                       (empty? files))
                 acc
-                (assoc acc
-                  (keyword (control-name control)) (vec files)))))
+                (assoc acc (keyword (control-name control)) (vec files)))))
     {}
     (filter file-control? (array-seq (.-elements form)))))
 
@@ -262,3 +263,4 @@
   Coerces event name from kw event to dom event."
   [el event cb]
   (.addEventListener el (event/->dom-event event) cb))
+

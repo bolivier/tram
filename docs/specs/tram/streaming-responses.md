@@ -47,7 +47,9 @@ endpoint can answer with html to one request and a stream to the next.
 
 1. Makes the channel. The buffer is 16 by default, `:buffer` in `opts` overrides.
 2. Runs `produce!` on `async/thread`, with `*req*` and `*current-user*` bound.
-3. Closes the channel when `produce!` returns, including when it throws.
+3. Closes the channel when `produce!` returns, including when it throws. When
+   `produce!` returns a channel other than the one it fills, it first waits for
+   that channel to close.
 4. Returns the channel.
 
 This exists because a handler cannot fill its own channel in place. `>!!` blocks
@@ -62,9 +64,32 @@ producer code reads `*current-user*` the way view code does.
 A handler with a producer of its own skips the helper and returns its channel.
 Then it owns the thread and the `async/close!` too.
 
-**Never produce events in a `go` block.** A `go` block runs on a small fixed pool
-and blocking I/O inside one starves it. `sse/stream` uses `async/thread`, which is
-the main reason to use it rather than roll your own.
+### A producer that returns early
+
+The stream lives as long as `produce!`. Code that starts work and returns at
+once, such as a `go` block, would otherwise close the stream before its first
+event. So a returned channel holds the stream open until it closes:
+
+```clojure
+(sse/stream req
+  (fn [ch]
+    (async/go
+      (async/>! ch (sse/morph [:p#status "Thinking…"]))
+      (async/>! ch (sse/morph [:p#status (async/<! (engine/answer))]))))
+```
+
+A `go` block returns a channel that closes when the block finishes, so this
+works with no extra code. `sse/stream` reads the returned channel until it
+closes and discards what it yields. Return a channel only to signal completion,
+never one carrying data you need.
+
+A returned channel that is the stream's own channel is ignored. Returning it
+from `produce!` means nothing more than returning.
+
+**Never do blocking I/O in a `go` block.** A `go` block runs on a small fixed
+pool and blocking I/O inside one starves it. Parking operations like `>!` and
+`<!` are fine. `sse/stream` runs `produce!` on `async/thread`, so blocking code
+belongs in `produce!` itself.
 
 ## Stream sources
 

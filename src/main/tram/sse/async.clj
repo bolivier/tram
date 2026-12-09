@@ -20,13 +20,22 @@
           ;; false, which ends an ordinary `while` loop.
           (async/close! ch))))))
 
+(defn- await-close!
+  "Blocks until `ch` closes, discarding what it yields."
+  [ch]
+  (while (some? (async/<!! ch))))
+
 (defn stream
   "Runs `produce!` on its own thread and returns the channel it fills.
 
   A handler cannot fill its own channel in place: `>!!` blocks once the buffer is
   full, and nothing drains the channel until the handler has returned.
 
-  Never produce events in a `go` block. Blocking i/o there starves the pool."
+  The stream stays open until `produce!` returns. When it returns a channel other
+  than the one it fills, such as the result of a `go` block, the stream stays
+  open until that channel closes too.
+
+  Never do blocking i/o in a `go` block. It starves the pool."
   ([req produce!]
    (stream req {} produce!))
   ([req
@@ -38,7 +47,10 @@
      (async/thread (binding [*current-user* user
                              *req* req]
                      (try
-                       (produce! ch)
+                       (let [result (produce! ch)]
+                         (when (and (instance? ManyToManyChannel result)
+                                    (not= result ch))
+                           (await-close! result)))
                        (catch Throwable t
                          (log/event! ::producer-failed {:data {:exception t}}))
                        (finally (async/close! ch)))))

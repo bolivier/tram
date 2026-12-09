@@ -33,6 +33,13 @@
   {:command :dom/remove
    :dom/id  id})
 
+(defn append
+  "An event that morphs `content`, hiccup or finished html, onto the page."
+  [container-id content]
+  {:command          :dom/append
+   :dom/container-id container-id
+   :dom/content      content})
+
 (defn render
   "An event that morphs `template`, rendered with `locals`."
   [template locals]

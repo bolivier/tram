@@ -1,10 +1,12 @@
 (ns tram.sse-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.core.async :as async]
+            [clojure.test :refer [deftest is testing]]
             [matcher-combinators.test]
             [reitit.core :as r]
             [test-app.handlers.authentication-handlers :refer [routes]]
             [tram.routes :as tr]
-            [tram.sse :as sut]))
+            [tram.sse :as sut]
+            [tram.sse.async :as sse.async]))
 
 (def rendering-router
   "A router with the render concern-group, which is what a stream event goes
@@ -105,3 +107,20 @@
     (is (match? {:command :dom/remove
                  :dom/id  "row-4"}
                 (render (sut/remove-element "row-4"))))))
+
+(deftest stream-waits-for-a-returned-go-block-test
+  (let [ch (sse.async/stream {}
+                             (fn [ch]
+                               (async/go
+                                 (async/<! (async/timeout 50))
+                                 (async/>! ch :late))))]
+    (is (= :late (async/<!! ch)))
+    (is (nil? (async/<!! ch)))))
+
+(deftest stream-closes-when-produce-returns-its-own-channel-test
+  (let [ch (sse.async/stream {}
+                             (fn [ch]
+                               (async/>!! ch :only)
+                               ch))]
+    (is (= :only (async/<!! ch)))
+    (is (nil? (async/<!! ch)))))
