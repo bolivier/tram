@@ -79,5 +79,13 @@
 (def server
   (setup-worker))
 
+(defn ok-handler [{:keys [f]}]
+  (if f
+    (f))
+  {:body [:p "ok"]})
+
+(defn -make-handler-map [url handler-map]
+  (use-handlers server (make-handlers url handler-map)))
+
 (defn start []
   (.start server #js {:quiet true}))

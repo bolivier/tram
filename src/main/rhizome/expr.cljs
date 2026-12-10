@@ -4,10 +4,10 @@
   A keyword is a literal. A signal read is the allowlisted function `signal`
   called on one literal keyword, so a form's dependencies are readable off the
   source before it runs."
-  (:require [rhizome.signals :as signals]))
+  (:require [rhizome.signal :as signal]))
 
 (def allowlist
-  (atom {'signal  signals/value
+  (atom {'signal  signal/value
          'not     not
          '=       =
          'not=    not=
@@ -86,4 +86,4 @@
     (if (empty? deps)
       (apply! (evaluate form))
       (doseq [dep deps]
-        (signals/listen! dep (fn [_] (apply! (evaluate form))))))))
+        (signal/listen! dep (fn [_] (apply! (evaluate form))))))))

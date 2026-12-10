@@ -1,8 +1,8 @@
-(ns rhizome.signals-test
+(ns rhizome.signal-test
   (:require [cljs.test :refer [deftest is testing use-fixtures]]
             [rhizome.core :as core]
             [rhizome.mount :as mount]
-            [rhizome.signals :as sut]
+            [rhizome.signal :as sut]
             [rhizome.test-utils :as tu])
   (:require-macros [rhizome.macros :refer [with-html]]))
 

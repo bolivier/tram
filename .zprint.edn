@@ -28,6 +28,7 @@
                "when-not" [:arg1-body {:list       {:force-nl? true}
                                        :next-inner {:list {:force-nl? false}}}]
                "with-connection" :binding
+               "with-handler" :binding
                "with-html" :binding
                "with-mock-tram-config" :binding
                "with-same-output" :binding

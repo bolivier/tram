@@ -30,3 +30,10 @@
      (try
        ~@body
        (finally (.remove (.-parentElement root#))))))
+
+(defmacro with-handler
+  [[url-binding handler-map] & body]
+  `(let [url#         ~(or (:url handler-map) "/fake-url")
+         ~url-binding url#]
+     (rhizome.fake-server/-make-handler-map url# ~handler-map)
+     ~@body))

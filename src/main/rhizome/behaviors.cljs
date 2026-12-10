@@ -4,7 +4,7 @@
             rhizome.directive.http
             [rhizome.dom :as dom]
             [rhizome.expr :as expr]
-            [rhizome.signals :as signals]))
+            [rhizome.signal :as signal]))
 
 (defonce registry
   (atom {}))
@@ -19,14 +19,14 @@
   {:attribute     :rhizome.core/bind
    :on-mount      (fn [binding el]
                     (let [[signal-name signal-init] binding]
-                      (signals/listen! signal-name
+                      (signal/listen! signal-name
                                        (fn [new-value]
                                          (dom/set-bound-value! el new-value)))
-                      (signals/put! signal-name signal-init)))
+                      (signal/put! signal-name signal-init)))
    :default-event :event/input
    :listener      (fn [_e binding el]
                     (let [[signal-name] binding]
-                      (signals/put! signal-name (dom/bound-value el))))})
+                      (signal/put! signal-name (dom/bound-value el))))})
 
 (def text
   {:attribute :rhizome.core/text
@@ -67,9 +67,9 @@
                 (let [render! (fn [entries]
                                 (set! (.-textContent el)
                                       (pr-str (update-vals entries :value))))]
-                  (render! @signals/registry)
-                  (cljs.pprint/pprint @signals/registry)
-                  (add-watch signals/registry
+                  (render! @signal/registry)
+                  (cljs.pprint/pprint @signal/registry)
+                  (add-watch signal/registry
                              el
                              (fn [_ _ _ entries] (render! entries)))))})
 

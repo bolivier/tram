@@ -3,13 +3,13 @@
             [rhizome.core :as core]
             [rhizome.expr :as sut]
             [rhizome.mount :as mount]
-            [rhizome.signals :as signals]
+            [rhizome.signal :as signal]
             [rhizome.test-utils :as tu])
   (:require-macros [rhizome.macros :refer [with-html]]))
 
 (use-fixtures :each
               {:before (fn []
-                         (reset! signals/registry {}))})
+                         (reset! signal/registry {}))})
 
 (deftest dependencies-read-off-the-form-statically-test
   (is (= #{:a :b}
@@ -23,7 +23,7 @@
   (is (thrown? js/Error (sut/dependencies '(not (signal :a :b))))))
 
 (deftest evaluate-reads-signals-and-calls-the-allowlist-test
-  (signals/put! :filename "book.edn")
+  (signal/put! :filename "book.edn")
   (is (= "picked book.edn" (sut/evaluate '(str "picked " (signal :filename))))))
 
 (deftest and-and-or-short-circuit-test
@@ -36,16 +36,16 @@
 
 (deftest watch-applies-now-and-on-every-change-test
   (let [seen (atom [])]
-    (signals/put! :filename nil)
+    (signal/put! :filename nil)
     (sut/watch! '(not (signal :filename))
                 #(swap! seen conj
                    %))
-    (signals/put! :filename "book.edn")
+    (signal/put! :filename "book.edn")
     (is (= [true false] @seen))))
 
 (deftest a-top-level-keyword-is-sugar-for-its-signal-test
   (let [seen (atom [])]
-    (signals/put! :greeting "hello")
+    (signal/put! :greeting "hello")
     (sut/watch! :greeting
                 #(swap! seen conj
                    %))
@@ -63,8 +63,8 @@
     (sut/watch! '(and (signal :a) (signal :b))
                 #(swap! seen conj
                    %))
-    (signals/put! :a true)
-    (signals/put! :b "ok")
+    (signal/put! :a true)
+    (signal/put! :b "ok")
     (is (= "ok" (last @seen)))))
 
 (deftest show-follows-a-negated-expression-test

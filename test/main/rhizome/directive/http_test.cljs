@@ -1,13 +1,17 @@
 (ns rhizome.directive.http-test
   (:require [cljs.test :refer [async deftest is use-fixtures]]
             [promesa.core :as p]
+            [rhizome.behaviors :as behaviors]
+            [rhizome.core :as rz]
             [rhizome.directive :refer [execute]]
             rhizome.directive.dom
             [rhizome.directive.http :as sut]
             [rhizome.dom :as dom]
             [rhizome.fake-server :as fake-server]
+            [rhizome.mount :as mount]
+            [rhizome.signal :as signal]
             [rhizome.test-utils :refer [attach-files! fake-file]])
-  (:require-macros [rhizome.macros :refer [with-html]]))
+  (:require-macros [rhizome.macros :refer [with-html with-handler]]))
 
 (use-fixtures :each
               {:after #(some-> (js/document.querySelector
@@ -154,3 +158,17 @@
                    (done))))))
 
 
+(deftest request-sets-pending-signal-test
+  (behaviors/register! behaviors/on-submit)
+  (with-handler [url {:post fake-server/ok-handler}]
+    (with-html [form [:form {::rz/on-submit {:do           :http/post
+                                             :http/url     url
+                                             :http/pending ::saving?}}
+                      [:button#submit {:type :submit}]]]
+      (mount/mount! form)
+      (.click (.querySelector form "#submit"))
+      (is (= true (signal/value ::saving?)))
+      (async done
+             (p/do (is (eventually (= false (signal/value ::saving?))))
+                   (signal/retire! ::saving?)
+                   (done))))))

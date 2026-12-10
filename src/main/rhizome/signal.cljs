@@ -1,4 +1,4 @@
-(ns rhizome.signals)
+(ns rhizome.signal)
 
 (def registry
   "Every live signal, keyed by name, with its current value and listeners."

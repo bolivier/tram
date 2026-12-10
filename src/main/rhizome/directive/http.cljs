@@ -2,6 +2,7 @@
   (:require [clojure.string :as str]
             [rhizome.directive :refer [execute]]
             [rhizome.dom :as dom]
+            [rhizome.signal :as signal]
             [rhizome.sse :as sse]))
 
 (def params-part
@@ -64,7 +65,7 @@
                  (execute {:do :dom/morph
                            :dom/content html}))))))
 
-(defn execute-http [{:keys [http/method http/url event el]
+(defn execute-http [{:keys [http/method http/url http/pending event el]
                      :as   _directive}]
   (when event
     (.preventDefault event))
@@ -78,8 +79,13 @@
                                                   content-type)
                                    token        (assoc "x-csrf-token" token))}
                  body (assoc :body body))]
+    (when pending
+      (signal/put! pending true))
     (-> (js/fetch url (clj->js params))
-        (.then handle-response))))
+        (.then handle-response)
+        (.finally (fn [_]
+                    (when pending
+                      (signal/put! pending false)))))))
 
 (defmethod execute :http/get
   [directive]
