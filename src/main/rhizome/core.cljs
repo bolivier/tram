@@ -14,5 +14,5 @@
   (behaviors/register! behaviors/load)
   (behaviors/register! behaviors/drop)
   (behaviors/register! behaviors/dragover)
-  (mount/mount-el!)
+  (mount/mount!)
   (mount/observe!))
