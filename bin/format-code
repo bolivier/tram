@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+find src test -type f \( -name '*.clj' -o -name '*.cljs' -o -name '*.cljc' \) -print0 \
+  | xargs -0 zprint '{:search-config? true}' -w
