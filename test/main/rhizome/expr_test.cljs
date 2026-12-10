@@ -74,7 +74,7 @@
                [:span {:rhizome.core/show "(not (signal :filename))"}
                 "drop a file"]
                [:input {:rhizome.core/bind "[:filename nil]"}]]]
-             (mount/mount-el! el)
+             (mount/mount! el)
              (let [span  (.querySelector el "span")
                    input (.querySelector el "input")]
                (is (= "" (.. span -style -display))

@@ -9,7 +9,8 @@
   Test namespaces must be required here so shadow compiles them into this build
   and their `deftest`s register with shadow.test.env."
   (:require [cljs.test :as ct]
-            rhizome.commands-test
+            rhizome.directive.dom-test
+            rhizome.directive.http-test
             rhizome.dom-test
             rhizome.expr-test
             [rhizome.fake-server :as fake-server]

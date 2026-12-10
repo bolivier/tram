@@ -14,9 +14,9 @@
   (let [runs (atom [])]
     (behaviors/register! {:attribute     probe-attribute
                           :default-event :event/input
-                          :listener      (fn [_e payload _el]
+                          :listener      (fn [_e directive _el]
                                            (swap! runs conj
-                                             payload))})
+                                             directive))})
     (try
       (f runs)
       (finally (swap! behaviors/registry dissoc
@@ -25,7 +25,7 @@
 (deftest runs-on-every-event-without-debounce-test
   (with-probe (fn [runs]
                 (with-html [el [:input {probe-attribute "{:do :probe}"}]]
-                           (sut/mount-el! el)
+                           (sut/mount! el)
                            (tu/fire! el "input")
                            (tu/fire! el "input")
                            (is (= 2 (count @runs)))))))
@@ -37,7 +37,7 @@
                     (with-html
                       [el
                        [:input {probe-attribute "{:do :probe :debounce 300}"}]]
-                      (sut/mount-el! el)
+                      (sut/mount! el)
                       (tu/fire! el "input")
                       (.tick clock 200)
                       (tu/fire! el "input")
@@ -61,7 +61,7 @@
                                  (.addEventListener root
                                                     "input"
                                                     #(reset! heard true))
-                                 (sut/mount-el! root)
+                                 (sut/mount! root)
                                  (tu/fire! input "input")
                                  (is @heard)))))
       (finally (.restore clock)))))
@@ -73,7 +73,7 @@
                     (with-html [el
                                 [:input {probe-attribute
                                          "{:do :probe :debounce 100}"}]]
-                               (sut/mount-el! el)
+                               (sut/mount! el)
                                (tu/fire! el "input")
                                (.tick clock 150)
                                (tu/fire! el "input")
@@ -81,14 +81,14 @@
                                (is (= 2 (count @runs))))))
       (finally (.restore clock)))))
 
-(deftest debounce-reads-the-payload-at-event-time-test
+(deftest debounce-reads-the-directive-at-event-time-test
   (let [clock (tu/fake-timers)]
     (try
       (with-probe (fn [runs]
                     (with-html [el
                                 [:input {probe-attribute
                                          "{:do :first :debounce 100}"}]]
-                               (sut/mount-el! el)
+                               (sut/mount! el)
                                (.setAttribute el
                                               "rhizome_core___probe"
                                               "{:do :second :debounce 100}")

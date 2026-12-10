@@ -33,7 +33,7 @@
               [:div
                [:span {:rhizome.core/text ":example-text"}]
                [:input {:rhizome.core/bind "[:example-text \"start\"]"}]]]
-             (mount/mount-el! el)
+             (mount/mount! el)
              (let [span  (.querySelector el "span")
                    input (.querySelector el "input")]
                (is (= "start" (.-textContent span))
@@ -49,7 +49,7 @@
                [:span {:rhizome.core/text ":upload-name"}]
                [:input {:rhizome.core/bind "[:upload-name]"
                         :type "file"}]]]
-             (mount/mount-el! el)
+             (mount/mount! el)
              (let [span  (.querySelector el "span")
                    input (.querySelector el "input")]
                (tu/attach-files! input [(tu/fake-file "book-inventory.edn")])
@@ -65,7 +65,7 @@
                 "content"]
                [:input {:rhizome.core/bind "[:visible? true]"
                         :type "checkbox"}]]]
-             (mount/mount-el! el)
+             (mount/mount! el)
              (let [span     (.querySelector el "span")
                    checkbox (.querySelector el "input")]
                (is (= "" (.. span -style -display))

@@ -1,23 +1,13 @@
-(ns rhizome.commands-test
+(ns rhizome.directive.http-test
   (:require [cljs.test :refer [async deftest is]]
             [promesa.core :as p]
-            [rhizome.commands :as sut]
+            [rhizome.directive :refer [execute]]
+            rhizome.directive.dom
+            [rhizome.directive.http :as sut]
             [rhizome.dom :as dom]
             [rhizome.fake-server :as fake-server]
             [rhizome.test-utils :refer [attach-files! fake-file]])
   (:require-macros [rhizome.macros :refer [with-html]]))
-
-(deftest dom-navigate-visits-its-url-test
-  (let [visited  (atom nil)
-        original dom/visit!]
-    (set! dom/visit!
-          (fn [url]
-            (reset! visited url)))
-    (try
-      (sut/execute {:do      :dom/navigate
-                    :dom/url "/somewhere"})
-      (is (= "/somewhere" @visited))
-      (finally (set! dom/visit! original)))))
 
 (deftest a-post-carries-the-csrf-token-from-the-meta-tag-test
   (let [meta-el (js/document.createElement "meta")
@@ -28,12 +18,12 @@
     (fake-server/use-handlers
       fake-server/server
       (fake-server/make-handlers
-        "/commands-test/csrf"
+        "/http-test/csrf"
         {:post (fn [req]
                  (reset! seen (get-in req [:headers "x-csrf-token"]))
                  {:body [:p "ok"]})}))
-    (sut/execute {:do       :http/post
-                  :http/url "/commands-test/csrf"})
+    (execute {:do       :http/post
+                  :http/url "/http-test/csrf"})
     (async done
            (p/do (is (eventually (= "tok-123" @seen)))
                  (.remove meta-el)
@@ -48,23 +38,23 @@
     (fake-server/use-handlers
       fake-server/server
       (fake-server/make-handlers
-        "/commands-test/csrf-get"
+        "/http-test/csrf-get"
         {:get (fn [req]
                 (reset! seen (get-in req [:headers "x-csrf-token"]))
                 {:body [:p "ok"]})}))
-    (sut/execute {:do       :http/get
-                  :http/url "/commands-test/csrf-get"})
+    (execute {:do       :http/get
+                  :http/url "/http-test/csrf-get"})
     (async done
            (p/do (is (eventually (nil? @seen)))
                  (.remove meta-el)
                  (done)))))
 
-(deftest an-http-command-lets-its-event-reach-ancestors-test
+(deftest an-http-directive-lets-its-event-reach-ancestors-test
   (let [seen  (atom false)
         heard (atom false)]
     (fake-server/use-handlers fake-server/server
                               (fake-server/make-handlers
-                                "/commands-test/propagate"
+                                "/http-test/propagate"
                                 {:get (fn [_req]
                                         (reset! seen true)
                                         {:body [:p "ok"]})}))
@@ -78,9 +68,9 @@
                                     #(reset! heard true))
                  (.addEventListener button
                                     "click"
-                                    #(sut/execute
+                                    #(execute
                                        {:do       :http/get
-                                        :http/url "/commands-test/propagate"
+                                        :http/url "/http-test/propagate"
                                         :event    %}))
                  (.dispatchEvent button event)
                  (is @heard)
@@ -93,24 +83,24 @@
   (fake-server/use-handlers
     fake-server/server
     (concat (fake-server/make-handlers
-              "/commands-test/go"
+              "/http-test/go"
               {:post (fn [_req]
                        {:body    [:p "redirecting"]
-                        :headers {"Location" "/commands-test/landed"}
+                        :headers {"Location" "/http-test/landed"}
                         :status  303})})
             (fake-server/make-handlers
-              "/commands-test/landed"
+              "/http-test/landed"
               {:get (fn [_req] {:body [:h1#landed "landed"]})})))
   (let [visited  (atom nil)
         original dom/visit!]
     (set! dom/visit!
           (fn [url]
             (reset! visited url)))
-    (sut/execute {:do       :http/post
-                  :http/url "/commands-test/go"})
+    (execute {:do       :http/post
+                  :http/url "/http-test/go"})
     (async done
            (p/do (is (eventually (some-> @visited
-                                         (.endsWith "/commands-test/landed"))))
+                                         (.endsWith "/http-test/landed"))))
                  (set! dom/visit!
                        original)
                  (done)))))
@@ -119,7 +109,7 @@
   (let [seen (atom nil)]
     (fake-server/use-handlers fake-server/server
                               (fake-server/make-handlers
-                                "/commands-test/no-files"
+                                "/http-test/no-files"
                                 {:post (fn [req]
                                          (reset! seen req)
                                          {:body [:p "ok"]})}))
@@ -128,9 +118,9 @@
                  [:input {:name  "applicant"
                           :value "Ilsa Lund"}]
                  [:button {:type "button"}]]]
-               (sut/execute {:do       :http/post
+               (execute {:do       :http/post
                              :el       (.querySelector form "button")
-                             :http/url "/commands-test/no-files"})
+                             :http/url "/http-test/no-files"})
                (async done
                       (p/do (is (eventually (= {:applicant "Ilsa Lund"}
                                                (:body @seen))))
@@ -142,7 +132,7 @@
   (let [seen (atom nil)]
     (fake-server/use-handlers fake-server/server
                               (fake-server/make-handlers
-                                "/commands-test/upload"
+                                "/http-test/upload"
                                 {:post (fn [req]
                                          (reset! seen req)
                                          {:body [:p "ok"]})}))
@@ -156,9 +146,9 @@
         [:button {:type "button"}]]]
       (attach-files! (.querySelector form "[type=file]")
                      [(fake-file "visa.txt")])
-      (sut/execute {:do       :http/post
+      (execute {:do       :http/post
                     :el       (.querySelector form "button")
-                    :http/url "/commands-test/upload"})
+                    :http/url "/http-test/upload"})
       (async done
              (p/do (is (eventually (some? @seen)))
                    (is (= "{:applicant \"Ilsa Lund\"}"
@@ -182,7 +172,7 @@
     (fake-server/use-handlers
       fake-server/server
       (fake-server/make-handlers
-        "/commands-test/upload-csrf"
+        "/http-test/upload-csrf"
         {:post (fn [req]
                  (reset! seen (get-in req [:headers "x-csrf-token"]))
                  {:body [:p "ok"]})}))
@@ -193,9 +183,9 @@
                  [:button {:type "button"}]]]
                (attach-files! (.querySelector form "[type=file]")
                               [(fake-file "visa.txt")])
-               (sut/execute {:do       :http/post
+               (execute {:do       :http/post
                              :el       (.querySelector form "button")
-                             :http/url "/commands-test/upload-csrf"})
+                             :http/url "/http-test/upload-csrf"})
                (async done
                       (p/do (is (eventually (= "tok-123" @seen)))
                             (.remove meta-el)
