@@ -16,8 +16,7 @@
          (sut/dependencies '(and (signal :a) (not (signal :b)) "literal")))))
 
 (deftest a-keyword-inside-a-form-is-a-literal-test
-  (is (= #{:status}
-         (sut/dependencies '(= (signal :status) :status/active)))))
+  (is (= #{:status} (sut/dependencies '(= (signal :status) :status/active)))))
 
 (deftest signal-takes-one-literal-keyword-test
   (is (thrown? js/Error (sut/dependencies '(not (signal (signal :a))))))
@@ -25,8 +24,7 @@
 
 (deftest evaluate-reads-signals-and-calls-the-allowlist-test
   (signals/put! :filename "book.edn")
-  (is (= "picked book.edn"
-         (sut/evaluate '(str "picked " (signal :filename))))))
+  (is (= "picked book.edn" (sut/evaluate '(str "picked " (signal :filename))))))
 
 (deftest and-and-or-short-circuit-test
   (testing "the unlisted function after the deciding value never runs"
@@ -40,7 +38,8 @@
   (let [seen (atom [])]
     (signals/put! :filename nil)
     (sut/watch! '(not (signal :filename))
-                #(swap! seen conj %))
+                #(swap! seen conj
+                   %))
     (signals/put! :filename "book.edn")
     (is (= [true false] @seen))))
 
@@ -48,19 +47,22 @@
   (let [seen (atom [])]
     (signals/put! :greeting "hello")
     (sut/watch! :greeting
-                #(swap! seen conj %))
+                #(swap! seen conj
+                   %))
     (is (= ["hello"] @seen))))
 
 (deftest a-constant-form-applies-once-test
   (let [seen (atom [])]
     (sut/watch! '(not true)
-                #(swap! seen conj %))
+                #(swap! seen conj
+                   %))
     (is (= [false] @seen))))
 
 (deftest a-form-follows-every-signal-it-reads-test
   (let [seen (atom [])]
     (sut/watch! '(and (signal :a) (signal :b))
-                #(swap! seen conj %))
+                #(swap! seen conj
+                   %))
     (signals/put! :a true)
     (signals/put! :b "ok")
     (is (= "ok" (last @seen)))))
@@ -72,7 +74,7 @@
                [:span {:rhizome.core/show "(not (signal :filename))"}
                 "drop a file"]
                [:input {:rhizome.core/bind "[:filename nil]"}]]]
-             (mount/mount! el)
+             (mount/mount-el! el)
              (let [span  (.querySelector el "span")
                    input (.querySelector el "input")]
                (is (= "" (.. span -style -display))

@@ -1,5 +1,7 @@
 (ns rhizome.behaviors
-  (:require [rhizome.commands :refer [execute]]
+  (:require [rhizome.directive :refer [execute]]
+            rhizome.directive.dom
+            rhizome.directive.http
             [rhizome.dom :as dom]
             [rhizome.expr :as expr]
             [rhizome.signals :as signals])

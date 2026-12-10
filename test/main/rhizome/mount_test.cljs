@@ -25,7 +25,7 @@
 (deftest runs-on-every-event-without-debounce-test
   (with-probe (fn [runs]
                 (with-html [el [:input {probe-attribute "{:do :probe}"}]]
-                           (sut/mount! el)
+                           (sut/mount-el! el)
                            (tu/fire! el "input")
                            (tu/fire! el "input")
                            (is (= 2 (count @runs)))))))
@@ -37,7 +37,7 @@
                     (with-html
                       [el
                        [:input {probe-attribute "{:do :probe :debounce 300}"}]]
-                      (sut/mount! el)
+                      (sut/mount-el! el)
                       (tu/fire! el "input")
                       (.tick clock 200)
                       (tu/fire! el "input")
@@ -61,7 +61,7 @@
                                  (.addEventListener root
                                                     "input"
                                                     #(reset! heard true))
-                                 (sut/mount! root)
+                                 (sut/mount-el! root)
                                  (tu/fire! input "input")
                                  (is @heard)))))
       (finally (.restore clock)))))
@@ -73,7 +73,7 @@
                     (with-html [el
                                 [:input {probe-attribute
                                          "{:do :probe :debounce 100}"}]]
-                               (sut/mount! el)
+                               (sut/mount-el! el)
                                (tu/fire! el "input")
                                (.tick clock 150)
                                (tu/fire! el "input")
@@ -88,7 +88,7 @@
                     (with-html [el
                                 [:input {probe-attribute
                                          "{:do :first :debounce 100}"}]]
-                               (sut/mount! el)
+                               (sut/mount-el! el)
                                (.setAttribute el
                                               "rhizome_core___probe"
                                               "{:do :second :debounce 100}")

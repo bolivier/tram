@@ -44,13 +44,13 @@
   (is (= ": keep-alive\n\n" (sut/comment-frame "keep-alive"))))
 
 (deftest event-constructors-test
-  (is (match? {:command     :dom/morph
+  (is (match? {:do :dom/morph
                :dom/content [:li#row-4 "imported"]}
               (sut/morph [:li#row-4 "imported"])))
-  (is (match? {:command :dom/remove
-               :dom/id  "row-4"}
+  (is (match? {:do     :dom/remove
+               :dom/id "row-4"}
               (sut/remove-element "row-4")))
-  (is (match? {:command  :dom/morph
+  (is (match? {:do       :dom/morph
                :locals   {:row 1}
                :template :view/import-row}
               (sut/render :view/import-row {:row 1}))))
@@ -104,23 +104,19 @@
 
 (deftest leaves-a-contentless-event-alone-test
   (let [render (sut/event-renderer (opening-ctx :route/sign-in))]
-    (is (match? {:command :dom/remove
-                 :dom/id  "row-4"}
+    (is (match? {:do     :dom/remove
+                 :dom/id "row-4"}
                 (render (sut/remove-element "row-4"))))))
 
 (deftest stream-waits-for-a-returned-go-block-test
   (let [ch (sse.async/stream {}
                              (fn [ch]
-                               (async/go
-                                 (async/<! (async/timeout 50))
-                                 (async/>! ch :late))))]
+                               (async/go (async/<! (async/timeout 50))
+                                         (async/>! ch :late))))]
     (is (= :late (async/<!! ch)))
     (is (nil? (async/<!! ch)))))
 
 (deftest stream-closes-when-produce-returns-its-own-channel-test
-  (let [ch (sse.async/stream {}
-                             (fn [ch]
-                               (async/>!! ch :only)
-                               ch))]
+  (let [ch (sse.async/stream {} (fn [ch] (async/>!! ch :only) ch))]
     (is (= :only (async/<!! ch)))
     (is (nil? (async/<!! ch)))))

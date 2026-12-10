@@ -2,14 +2,13 @@
   "Server sent events: a handler returns `:stream`, and this namespace turns the
   events it produces into a `text/event-stream` response.
 
-  An event is a command map. `morph`, `remove-element`, and
-  `render` build the ones Tram ships; an application writes the map itself for a
-  command it registered. Each event is rendered as a partial response through the
-  route's outgoing interceptors.
+  An server-sent-event has 2 parts. An event name, and it's data.
+  The data is a Rhizome-understood directive. 
 
-  `StreamSource` is extended here for a seq. The channel implementation lives in
-  `tram.sse.async`, alongside `stream`, so this namespace does not require
-  core.async."
+  Each event is rendered as a partial response through the route's outgoing interceptors.
+
+  `StreamSource` is extended here for a seq. The channel implementation lives in `tram.sse.async`, alongside `stream`,
+  so this namespace does not require `clojure.core.async`."
   (:require [org.httpkit.server :as hk]
             [reitit.core :as r]
             [rhizome.html :as h]
@@ -24,40 +23,42 @@
 (defn morph
   "An event that morphs `content`, hiccup or finished html, onto the page."
   [content]
-  {:command     :dom/morph
+  {:do :dom/morph
    :dom/content content})
 
 (defn remove-element
   "An event that removes the element with `id`."
   [id]
-  {:command :dom/remove
-   :dom/id  id})
+  {:do     :dom/remove
+   :dom/id id})
 
 (defn append
   "An event that morphs `content`, hiccup or finished html, onto the page."
   [container-id content]
-  {:command          :dom/append
+  {:do :dom/append
    :dom/container-id container-id
-   :dom/content      content})
+   :dom/content content})
 
 (defn render
   "An event that morphs `template`, rendered with `locals`."
   [template locals]
-  {:command  :dom/morph
+  {:do       :dom/morph
    :template template
    :locals   locals})
 
+;; [TODO] update this. event should not duplicate :do. Idk what it needs to be
+;; rn.
 (defn frame
   "One event as a `text/event-stream` frame.
 
-  The event name is the command keyword with no leading colon. The data is the
-  rest of the command map as edn on one line."
+  ~The event name is the command keyword with no leading colon. The data is the
+  rest of the command map as edn on one line.~"
   [event]
   (str "event: "
-       (subs (str (:command event)) 1)
+       (subs (str (:do event)) 1)
        "\n"
        "data: "
-       (pr-str (dissoc event :command))
+       (pr-str (dissoc event :do))
        "\n\n"))
 
 (defn comment-frame
