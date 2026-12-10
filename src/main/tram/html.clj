@@ -116,19 +116,19 @@
 
 ;; Not the best extension mechanism, per-keyword.
 ;; Need to figure out if I wanna do something like attr-mapper or no.
-(defmethod h/emit-attr :rhizome.core/click
+(defmethod h/emit-attr :rhizome.core/on-click
   [append! key value]
   (emit-rhizome-attr append! key value))
 
-(defmethod h/emit-attr :rhizome.core/submit
+(defmethod h/emit-attr :rhizome.core/on-submit
   [append! key value]
   (emit-rhizome-attr append! key value))
 
-(defmethod h/emit-attr :rhizome.core/input
+(defmethod h/emit-attr :rhizome.core/on-input
   [append! key value]
   (emit-rhizome-attr append! key value))
 
-(defmethod h/emit-attr :rhizome.core/load
+(defmethod h/emit-attr :rhizome.core/on-mount
   [append! key value]
   (emit-rhizome-attr append! key value))
 

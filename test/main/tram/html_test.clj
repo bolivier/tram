@@ -63,9 +63,9 @@
   (binding [*req* {:reitit.core/router sample-router}]
     (let
       [encoder (sut/html-encoder nil)
-       hiccup [:button {:rhizome.core/click {:http/url :route/dashboard}}]
+       hiccup [:button {:rhizome.core/on-click {:http/url :route/dashboard}}]
        expected
-       "<button rhizome_core___click=\"{:http/url &quot;/dashboard&quot;}\"></button>"
+       "<button rhizome_core___on-click=\"{:http/url &quot;/dashboard&quot;}\"></button>"
 
        output (String. (mfc/encode-to-bytes encoder hiccup "UTF-8"))]
       (is (= expected output)))))
@@ -83,10 +83,10 @@
 
 (deftest every-rhizome-trigger-expands-routes-test
   (binding [*req* {:reitit.core/router sample-router}]
-    (doseq [trigger [:rhizome.core/click
-                     :rhizome.core/submit
-                     :rhizome.core/input
-                     :rhizome.core/load]]
+    (doseq [trigger [:rhizome.core/on-click
+                     :rhizome.core/on-submit
+                     :rhizome.core/on-input
+                     :rhizome.core/on-mount]]
       (let [encoder (sut/html-encoder nil)
             hiccup  [:div {trigger {:http/url :route/dashboard}}]
             output  (String. (mfc/encode-to-bytes encoder hiccup "UTF-8"))]
@@ -113,8 +113,8 @@
                    :http/url    "/counter"
                    :dom/content "say \"hi\""
                    :ident       [:closest "[data-panel]"]}
-        rendered  (str (h/html [:button {:rhizome.core/click command}]))
-        attribute (second (re-find #"rhizome_core___click=\"([^\"]*)\""
+        rendered  (str (h/html [:button {:rhizome.core/on-click command}]))
+        attribute (second (re-find #"rhizome_core___on-click=\"([^\"]*)\""
                                    rendered))]
     (is (not (str/includes? attribute "\""))
         "a raw quote ends the attribute early, truncating the command")

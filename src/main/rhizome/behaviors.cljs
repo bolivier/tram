@@ -4,8 +4,7 @@
             rhizome.directive.http
             [rhizome.dom :as dom]
             [rhizome.expr :as expr]
-            [rhizome.signals :as signals])
-  (:refer-clojure :exclude [drop]))
+            [rhizome.signals :as signals]))
 
 (defonce registry
   (atom {}))
@@ -74,7 +73,7 @@
                              el
                              (fn [_ _ _ entries] (render! entries)))))})
 
-(def click
+(def on-click
   {:attribute     :rhizome.core/on-click
    :default-event :event/click
    :listener      (fn [e directive el]
@@ -82,23 +81,23 @@
                                :event e
                                :el    el)))})
 
-(def submit
-  {:attribute     :rhizome.core/submit
+(def on-submit
+  {:attribute     :rhizome.core/on-submit
    :default-event :event/submit
    :listener      (fn [e directive el]
                     (execute (assoc directive
                                :event e
                                :el    el)))})
 
-(def input
-  {:attribute     :rhizome.core/input
+(def on-input
+  {:attribute     :rhizome.core/on-input
    :default-event :event/input
    :listener      (fn [e directive el]
                     (execute (assoc directive
                                :event e
                                :el    el)))})
 
-(def drop
+(def on-drop
   {:attribute     :rhizome.core/on-drop
    :default-event :event/drop
    :listener      (fn [e directive el]
@@ -106,18 +105,18 @@
                                :event e
                                :el    el)))})
 
-(def dragover
-  {:attribute     :rhizome.core/dragover
+(def on-dragover
+  {:attribute     :rhizome.core/on-dragover
    :default-event :event/dragover
    :listener      (fn [e directive el]
                     (execute (assoc directive
                                :event e
                                :el    el)))})
 
-(def load
+(def on-mount
   "Runs its directive as soon as the element mounts, with no event to wait on.
 
   The response is expected to drop the attribute, or the new element mounts and
   fetches again."
-  {:attribute :rhizome.core/on-load
+  {:attribute :rhizome.core/on-mount
    :on-mount  (fn [directive el] (execute (assoc directive :el el)))})
