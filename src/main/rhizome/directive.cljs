@@ -5,5 +5,5 @@
 
 (defmethod execute :default
   [directive]
-  (println "rhizome.directive/execute not implemented for operation"
+  (println "rhizome.directive/execute not implemented for command: "
            (:do directive)))
