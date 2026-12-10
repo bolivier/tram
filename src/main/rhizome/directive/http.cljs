@@ -65,12 +65,16 @@
                  (execute {:do :dom/morph
                            :dom/content html}))))))
 
-(defn execute-http [{:keys [http/method http/url http/pending event el]
-                     :as   _directive}]
+(defn execute-http [{:keys
+                     [http/method http/url http/pending http/body event el]
+
+                     :as _directive}]
   (when event
     (.preventDefault event))
   (let [{:keys [body content-type]} (when (not= :get method)
-                                      (request-body el))
+                                      (or {:body         (pr-str body)
+                                           :content-type "application/edn"}
+                                          (request-body el)))
         token  (when (not= :get method)
                  (dom/csrf-token))
         params (cond-> {:method  (str/upper-case (name method))
