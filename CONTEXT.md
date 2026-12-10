@@ -86,16 +86,10 @@ page.
 ### Rhizome
 
 **directive**:
-One of an element's rhizome attributes, key and value together. The key names
-the trigger, the value is the payload. An element holds one directive per
-trigger and as many triggers as it needs.
-_Avoid_: command (that names what a directive's payload can carry), binding,
-action, handler, rhizome-on
-
-**payload**:
-The value half of a directive. An event trigger's payload is a command with its
-modifiers. A binding's payload is a signal reference.
-_Avoid_: expression, value, body, args
+The map a trigger carries: a command, its arguments, and its modifiers. A
+directive may also be a vector of directives. Rhizome executes directives.
+_Avoid_: payload, instruction, op, operation (the domain owns that word),
+action, handler
 
 **behavior**:
 The definition registered for one rhizome attribute. It says what an element
@@ -105,24 +99,23 @@ _Avoid_: trigger (that names the event, and not every behavior has one),
 plugin, controller, trait
 
 **trigger**:
-The event that runs a directive, named by the directive's own attribute.
-`::on/click` runs on a click. Rhizome never infers a trigger from an element's
-tag. Besides dom events, rhizome ships the synthetic trigger `::on/mount`.
-_Avoid_: event. The dom event is the object the browser hands a command. The
-trigger is which one rhizome listens for.
+A rhizome attribute that runs its directive when an event fires, such as
+`::on/click`. An element holds one directive per trigger and as many triggers
+as it needs. Rhizome never infers a trigger from an element's tag. Besides dom
+events, rhizome ships the synthetic trigger `::on/mount`.
+_Avoid_: event (the dom event is the object the browser hands rhizome, and a
+stream event is a frame), event-attr, rhizome-on
 
 **modifier**:
-A key on a directive that governs when or whether its commands run, such as
-`:debounce` or `:once`. A modifier never changes what a command does.
+A key on a directive that governs when or whether it runs, such as `:debounce`
+or `:once`. A modifier never changes what its command does.
 _Avoid_: filter, wrapper, option
 
 **command**:
-One executable instruction: the map `execute` runs, whose `:command` key names
-its verb as a namespaced keyword such as `:http/post`. Commands arrive from
-directives, from stream events, and from response handling. Rhizome ships a set
-of commands and an application registers its own.
-_Avoid_: op, operation, effect, action, directive (that names where a command
-sits on an element)
+The keyword under a directive's `:do` key, such as `:http/post`. It names what
+the directive does. Rhizome ships a set of commands and an application
+registers its own.
+_Avoid_: verb, op, operation, effect, action, command name
 
 **command definition**:
 The map that registers one command. It carries the command's key, its lifecycle
@@ -131,7 +124,7 @@ _Avoid_: handler, method, descriptor, spec (a spec here is a document in
 `docs/specs/`)
 
 **registry**:
-The map from command keyword to command definition. Rhizome ships a default
+The map from command to command definition. Rhizome ships a default
 registry and an application extends it before start.
 _Avoid_: config (the registry is one key inside the config), table, dispatch map
 
@@ -141,7 +134,7 @@ application builds one and hands it to `start!`.
 _Avoid_: options, settings, opts
 
 **signal**:
-A named piece of reactive client state. Commands read and write signals, bindings
+A named piece of reactive client state. Directives read and write signals, bindings
 derive the dom from them, and every request carries them to the server.
 _Avoid_: state, store, variable, atom
 
@@ -171,9 +164,9 @@ _Avoid_: sse (name the thing, not the acronym), feed, socket, subscription,
 channel (a channel is one way an application produces a stream's events)
 
 **stream event**:
-One frame on a stream. It names a command and carries that command's arguments
-as edn. The two-word term is deliberate: **event** on its own already means the
-dom event object the browser hands a command.
+One frame on a stream. It carries one directive as edn. The two-word term is
+deliberate: **event** on its own already means the dom event object the browser
+hands rhizome.
 _Avoid_: message, chunk, frame, patch, notification
 
 **stream source**:
