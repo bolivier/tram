@@ -6,6 +6,15 @@
             :modules    {:rhizome {:init-fn rhizome.core/init}}
             :output-dir "docsite/resources/public/js"
             :target     :browser}
+  :e2e     {:asset-path "/js"
+            :devtools   {:enabled false}
+            :js-options {:resolve {"idiomorph" {:file "vendor/idiomorph.esm.js"
+                                                :target :file}
+                                   "process"   {:global "process"
+                                                :target :global}}}
+            :modules    {:rhizome {:init-fn rhizome.core/init}}
+            :output-dir "target/e2e/js"
+            :target     :browser}
   ;; Release build shipped with generated apps; rebuild with
   ;; bin/build-template-rhizome after a rhizome change.
   :starter-template

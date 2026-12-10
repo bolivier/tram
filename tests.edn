@@ -8,4 +8,7 @@
            :test-paths  ["test/main" "test/bb_compatible"]}
           {:id          :cli
            :ns-patterns ["^tram_cli"]
-           :test-paths  ["test/bb_only/tram_cli" "test/bb_compatible"]}]}
+           :test-paths  ["test/bb_only/tram_cli" "test/bb_compatible"]}
+          {:id          :e2e
+           :ns-patterns ["^tram.e2e"]
+           :test-paths  ["test/e2e"]}]}

@@ -144,6 +144,10 @@
   [append! key value]
   (emit-rhizome-attr append! key value))
 
+(defmethod h/emit-attr :rhizome.core/props
+  [append! key value]
+  (emit-rhizome-attr append! key value))
+
 (defmethod h/emit-attr :rhizome.core/debug
   [append! key value]
   (emit-rhizome-attr append! key value))

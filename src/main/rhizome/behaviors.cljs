@@ -46,6 +46,15 @@
                                    (.add (.-classList el) class)
                                    (.remove (.-classList el) class))))))})
 
+(def props
+  "Sets each named dom property to the value of its expression."
+  {:attribute :rhizome.core/props
+   :on-mount  (fn [prop->expr el]
+                (doseq [[prop expr] prop->expr]
+                  (expr/watch! expr
+                               (fn [new-value]
+                                 (unchecked-set el (name prop) new-value)))))})
+
 (def show
   "Hides the element while its expression is falsey.
 

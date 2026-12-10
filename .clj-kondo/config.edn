@@ -10,5 +10,6 @@
                 rhizome.macros/with-html    clojure.core/let
                 shadow.cljs.modern/defclass clj-kondo.lint-as/def-catch-all
                 tram.core/defroutes         clojure.core/def
+                tram.e2e.harness/with-page  clojure.core/fn
                 tram.http.routing/defroutes clojure.core/def
                 tram.utils/with-same-output clojure.core/let}}

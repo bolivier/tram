@@ -23,6 +23,8 @@
 
           shellHook = ''
             export CHROME_PATH=${pkgs.chromium}/bin/chromium
+            export PLAYWRIGHT_NODEJS_PATH=${pkgs.nodejs}/bin/node
+            export PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
           '';
         };
       });

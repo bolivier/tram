@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+clojure -M:cljs -m shadow.cljs.devtools.cli compile e2e
+TRAM_ENV=test clojure -M:test:e2e "$@"

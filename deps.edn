@@ -18,6 +18,10 @@
                             "-Dio.netty.tryReflectionSetAccessible=true"]
               :main-opts   ["-m" "kaocha.runner" "unit"]}
   :cli       {:main-opts ["-m" "kaocha.runner" "cli"]}
+  :e2e       {:extra-deps  {com.microsoft.playwright/playwright {:mvn/version
+                                                                 "1.65.0"}}
+              :extra-paths ["test/e2e"]
+              :main-opts   ["-m" "kaocha.runner" "e2e"]}
   :watch     {:exec-args {:watch? true}
               :exec-fn   kaocha.runner/exec-fn}
   ;; Provides the clj-kondo tool on the classpath. Lint targets and flags
