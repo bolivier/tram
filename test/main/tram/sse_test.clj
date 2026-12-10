@@ -37,7 +37,7 @@
 (deftest frames-an-event-test
   (is
     (=
-      "event: dom/morph\ndata: #:dom{:content \"<li id=\\\"row-4\\\">x</li>\"}\n\n"
+      "event: dom/morph\ndata: {:do :dom/morph, :dom/content \"<li id=\\\"row-4\\\">x</li>\"}\n\n"
       (sut/frame (sut/morph "<li id=\"row-4\">x</li>")))))
 
 (deftest frames-a-comment-test

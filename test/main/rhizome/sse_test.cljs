@@ -34,12 +34,12 @@
   (is (= {:event "dom/morph"} (sut/parse-frame "event:dom/morph")))
   (is (= {:data ["  padded"]} (sut/parse-frame "data:   padded"))))
 
-(deftest frame->command-names-a-command-test
+(deftest frame->directive-reads-the-directive-from-its-data-test
   (is (= {:do :dom/morph
           :dom/content "<p id=\"a\">a</p>"}
-         (sut/frame->command {:data ["{:dom/content \"<p id=\\\"a\\\">a</p>\"}"]
+         (sut/frame->directive {:data ["{:do :dom/morph :dom/content \"<p id=\\\"a\\\">a</p>\"}"]
                               :event "dom/morph"}))))
 
-(deftest frame->command-ignores-a-frame-with-nothing-to-run-test
-  (is (nil? (sut/frame->command {:data ["{}"]})))
-  (is (nil? (sut/frame->command {:event "dom/morph"}))))
+(deftest frame->directive-ignores-a-frame-with-nothing-to-run-test
+  (is (nil? (sut/frame->directive {:data ["{}"]})))
+  (is (nil? (sut/frame->directive {:event "dom/morph"}))))

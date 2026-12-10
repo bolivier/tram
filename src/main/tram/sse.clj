@@ -7,8 +7,9 @@
 
   Each event is rendered as a partial response through the route's outgoing interceptors.
 
-  `StreamSource` is extended here for a seq. The channel implementation lives in `tram.sse.async`, alongside `stream`,
-  so this namespace does not require `clojure.core.async`."
+  `StreamSource` is extended here for a seq. The channel implementation lives in
+  `tram.sse.async`, alongside `stream`, so this namespace does not require
+  `clojure.core.async`."
   (:require [org.httpkit.server :as hk]
             [reitit.core :as r]
             [rhizome.html :as h]
@@ -58,7 +59,7 @@
        (subs (str (:do event)) 1)
        "\n"
        "data: "
-       (pr-str (dissoc event :do))
+       (pr-str event)
        "\n\n"))
 
 (defn comment-frame

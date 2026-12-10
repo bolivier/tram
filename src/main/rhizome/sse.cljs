@@ -43,10 +43,7 @@
     (remove str/blank? (str/split-lines text))))
 
 (defn frame->directive
-  "The command a frame invokes, or nil when it carries none.
-
-  A frame with no data dispatches nothing, which is what makes a keep-alive
-  free."
+  "Get directivefrom frame, possibly nil."
   [{:keys [data event]}]
   (when (and event (seq data))
     (edn/read-string (str/join "\n" data))))
