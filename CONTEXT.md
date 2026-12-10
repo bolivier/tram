@@ -85,11 +85,16 @@ page.
 
 ### Rhizome
 
+**attribute**:
+A name and value on an html element, as html defines it. A rhizome attribute is
+one rhizome registers a behavior for, such as `::rz/on-click` or `::rz/text`.
+_Avoid_: prop, property (a binding's property is part of the element's dom
+state, not its markup)
+
 **directive**:
-The map a trigger carries: a command, its arguments, and its modifiers. A
-directive may also be a vector of directives. Rhizome executes directives.
-_Avoid_: payload, instruction, op, operation (the domain owns that word),
-action, handler
+The map a trigger carries: a command, its arguments, and its modifiers. 
+Rhizome executes directives. _Avoid_: payload, instruction, op, 
+operation (the domain owns that word), action, handler
 
 **behavior**:
 The definition registered for one rhizome attribute. It says what an element
@@ -99,10 +104,11 @@ _Avoid_: trigger (that names the event, and not every behavior has one),
 plugin, controller, trait
 
 **trigger**:
-A rhizome attribute that runs its directive when an event fires, such as
-`::on/click`. An element holds one directive per trigger and as many triggers
-as it needs. Rhizome never infers a trigger from an element's tag. Besides dom
-events, rhizome ships the synthetic trigger `::on/mount`.
+A rhizome attribute that runs its directive when an event fires. Its name is
+the event's name prefixed with `on-`, such as `::rz/on-click`. An element holds
+one directive per trigger and as many triggers as it needs. Rhizome never infers
+a trigger from an element's tag. Besides dom events, rhizome ships the synthetic
+trigger `::rz/on-mount`.
 _Avoid_: event (the dom event is the object the browser hands rhizome, and a
 stream event is a frame), event-attr, rhizome-on
 
@@ -113,15 +119,14 @@ _Avoid_: filter, wrapper, option
 
 **command**:
 The keyword under a directive's `:do` key, such as `:http/post`. It names what
-the directive does. Rhizome ships a set of commands and an application
-registers its own.
+the directive does. Rhizome ships a set of commands and an application can
+register its own.
 _Avoid_: verb, op, operation, effect, action, command name
 
 **command definition**:
 The map that registers one command. It carries the command's key, its lifecycle
 fns, and the schema its directive must satisfy.
-_Avoid_: handler, method, descriptor, spec (a spec here is a document in
-`docs/specs/`)
+_Avoid_: handler, method, descriptor
 
 **registry**:
 The map from command to command definition. Rhizome ships a default
@@ -135,14 +140,20 @@ _Avoid_: options, settings, opts
 
 **signal**:
 A named piece of reactive client state. Directives read and write signals, bindings
-derive the dom from them, and every request carries them to the server.
+connect them to element properties, and every request carries them to the server.
 _Avoid_: state, store, variable, atom
 
 **binding**:
-An attribute that derives part of an element from signals, such as `::rz/text` or
-`::rz/class`. Rhizome re-applies a binding whenever a signal it read changes. A
-binding is the only way rhizome changes an element's own appearance.
+The connection between signals and one property of an element. A binding is
+one-way, where signals drive the property, or two-way, where each follows the
+other. A rhizome attribute declares it, such as `::rz/text` or `::rz/bind`.
 _Avoid_: reaction, watcher, computed, effect, subscription
+
+**property**:
+The one part of an element a binding connects to, such as its text, its value,
+a class, or its display.
+_Avoid_: output (a view's hiccup is its output), target (a morph replaces its
+target), part, slot, aspect
 
 **mount**:
 To attach a directive to its element. Rhizome mounts every directive in the

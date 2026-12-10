@@ -5,12 +5,12 @@
             [rhizome.sse :as sse]))
 
 (defmulti execute
-  :do)
+  (fn [directive] (:do directive)))
 
 (defmethod execute :default
-  [command]
+  [directive]
   (println "rhizome.commands/execute not implemented for operation"
-           (:do command)))
+           (:do directive)))
 
 (def params-part
   "The multipart part carrying a form's non-file fields as edn."
@@ -73,7 +73,7 @@
                            :dom/content html}))))))
 
 (defn execute-http [{:keys [http/method http/url event el]
-                     :as   _command}]
+                     :as   _directive}]
   (when event
     (.preventDefault event))
   (let [{:keys [body content-type]} (when (not= :get method)
@@ -90,16 +90,16 @@
         (.then handle-response))))
 
 (defmethod execute :http/get
-  [command]
-  (execute-http (assoc command :http/method :get)))
+  [directive]
+  (execute-http (assoc directive :http/method :get)))
 
 (defmethod execute :http/post
-  [command]
-  (execute-http (assoc command :http/method :post)))
+  [directive]
+  (execute-http (assoc directive :http/method :post)))
 
 (defmethod execute :http/patch
-  [command]
-  (execute-http (assoc command :http/method :patch)))
+  [directive]
+  (execute-http (assoc directive :http/method :patch)))
 
 (defn parse-fragment
   "Parses an HTML string into a seq of its top-level elements.
