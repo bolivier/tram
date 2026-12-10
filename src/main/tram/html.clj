@@ -24,9 +24,7 @@
   [m]
   (when (seq m)
     (->> (for [[k v] m]
-           (str (->query k)
-                "="
-                (->query v)))
+           (str (->query k) "=" (->query v)))
          (interpose "&")
          (apply str))))
 
@@ -61,8 +59,7 @@
   ([route-name]
    (if (string? route-name)
      route-name
-     (make-route route-name
-                 nil)))
+     (make-route route-name nil)))
   ([route-name params]
    (make-path (:reitit.core/router *req*) route-name params)))
 
@@ -93,78 +90,74 @@
 
     :else node))
 
-(defn emit-directive-attr
-  "Emits a rhizome trigger attribute, expanding route keywords to paths."
+(defn emit-rhizome-attr
+  "Emits a rhizome attribute, expanding route keywords to paths."
   [append! key value]
   (append! (h/stringify key) "=\"")
   (binding [*print-namespace-maps* false]
     (h/maybe-escape-html
       append!
-      (pr-str
-        (if *req*
-          (let [router   (:reitit.core/router *req*)
-                expander (partial route-name-expander
-                                  router)
-                mapper   (fn [v]
-                           (prewalk expander
-                                    v))]
-            (mapper value))
-          (do (log/event!
-                ::processing-directive-without-req
-                {:data
-                 {:message
-                  "Could not find *req* while processing a rhizome trigger"
+      (pr-str (if *req*
+                (let [router   (:reitit.core/router *req*)
+                      expander (partial route-name-expander router)
+                      mapper   (fn [v] (prewalk expander v))]
+                  (mapper value))
+                (do
+                  (log/event!
+                    ::processing-directive-without-req
+                    {:data
+                     {:message
+                      "Could not find *req* while processing a rhizome trigger"
 
-                  :key key
-                  :value value}})
-              value)))))
+                      :key key
+                      :value value}})
+                  value)))))
   (append! "\""))
 
 ;; Not the best extension mechanism, per-keyword.
 ;; Need to figure out if I wanna do something like attr-mapper or no.
 (defmethod h/emit-attr :rhizome.core/click
   [append! key value]
-  (emit-directive-attr append! key value))
+  (emit-rhizome-attr append! key value))
 
 (defmethod h/emit-attr :rhizome.core/submit
   [append! key value]
-  (emit-directive-attr append! key value))
+  (emit-rhizome-attr append! key value))
 
 (defmethod h/emit-attr :rhizome.core/input
   [append! key value]
-  (emit-directive-attr append! key value))
+  (emit-rhizome-attr append! key value))
 
 (defmethod h/emit-attr :rhizome.core/load
   [append! key value]
-  (emit-directive-attr append! key value))
+  (emit-rhizome-attr append! key value))
 
 (defmethod h/emit-attr :rhizome.core/text
   [append! key value]
-  (emit-directive-attr append! key value))
+  (emit-rhizome-attr append! key value))
 
 (defmethod h/emit-attr :rhizome.core/bind
   [append! key value]
-  (emit-directive-attr append! key value))
+  (emit-rhizome-attr append! key value))
 
 (defmethod h/emit-attr :rhizome.core/show
   [append! key value]
-  (emit-directive-attr append! key value))
+  (emit-rhizome-attr append! key value))
 
 (defmethod h/emit-attr :rhizome.core/debug
   [append! key value]
-  (emit-directive-attr append! key value))
+  (emit-rhizome-attr append! key value))
 
 (defmethod h/emit-attr :rhizome.core/type
   [append! key value]
-  (emit-directive-attr append! key value))
+  (emit-rhizome-attr append! key value))
 
 (defmethod h/emit-attr :href
   [append! key value]
   (append! (h/stringify key) "=\"")
   (append! (if *req*
              (let [router (:reitit.core/router *req*)]
-               (route-name-expander router
-                                    value))
+               (route-name-expander router value))
              (do (log/event!
                    ::processing-href-without-req
                    {:data
@@ -178,8 +171,7 @@
   (append! (h/stringify key) "=\"")
   (append! (if *req*
              (let [router (:reitit.core/router *req*)]
-               (route-name-expander router
-                                    value))
+               (route-name-expander router value))
              (do (log/event!
                    ::processing-href-without-req
                    {:data
