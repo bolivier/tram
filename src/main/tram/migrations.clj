@@ -1,10 +1,9 @@
 (ns tram.migrations
   "This namespace is a convenience namesapce for tram users who want access to
   migratus functions."
-  (:require
-   [migratus.core]
-   [taoensso.telemere :as t]
-   [tram.core :as tram]))
+  (:require [migratus.core]
+            [taoensso.telemere :as t]
+            [tram.core :as tram]))
 
 (defn init []
   (migratus.core/init (tram/get-migration-config)))

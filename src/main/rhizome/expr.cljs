@@ -33,13 +33,10 @@
     #{}
     (if (= 'signal (first form))
       (let [[_ k & extra] form]
-        (when (or (seq extra)
-                  (not (keyword? k)))
+        (when (or (seq extra) (not (keyword? k)))
           (throw (ex-info "signal takes one literal keyword" {:form form})))
         #{k})
-      (into #{}
-            (mapcat dependencies)
-            (rest form)))))
+      (into #{} (mapcat dependencies) (rest form)))))
 
 (defn evaluate
   "Interprets `form`. `and`, `or`, and `if` short-circuit; every other list
@@ -89,6 +86,4 @@
     (if (empty? deps)
       (apply! (evaluate form))
       (doseq [dep deps]
-        (signals/listen! dep
-                         (fn [_]
-                           (apply! (evaluate form))))))))
+        (signals/listen! dep (fn [_] (apply! (evaluate form))))))))

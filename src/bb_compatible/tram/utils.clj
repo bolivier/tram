@@ -33,8 +33,7 @@
      (case original-type#
        :string  (str result#)
        :keyword (if original-ns#
-                  (keyword original-ns#
-                           (str result#))
+                  (keyword original-ns# (str result#))
                   (keyword (str result#))))))
 
 (defn evolve
@@ -62,8 +61,7 @@
   (reduce
     (fn [acc elm]
       (let [k (f elm)]
-        (when (contains? acc
-                         k)
+        (when (contains? acc k)
           (throw
             (ex-info
               "Indexed coll with non-indexable elements (duplicate key generated)."
@@ -93,8 +91,7 @@
   (reduce-kv (fn [acc k v]
                (if (f v)
                  acc
-                 (assoc acc
-                   k v)))
+                 (assoc acc k v)))
              (empty m)
              m))
 

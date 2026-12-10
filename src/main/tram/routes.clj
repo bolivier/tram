@@ -113,9 +113,7 @@
     (doseq [[i x] (map-indexed vector interceptors)
             dep   (:must-run-after x)
             :let  [at (position dep)]]
-      (when (or (nil? at)
-                (>= at
-                    i))
+      (when (or (nil? at) (>= at i))
         (throw (ex-info (format "%s must run after %s, but %s %s"
                                 (:name x)
                                 dep

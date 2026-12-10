@@ -114,8 +114,7 @@
        (str/replace #"\.clj$" ""))))
 
 (defn convert-ns [a-ns to]
-  (when-not (malli/validate [:enum :view :handler]
-                            to)
+  (when-not (malli/validate [:enum :view :handler] to)
     (throw (ex-info "Tried to convert invalid ns types"
                     {:ns a-ns
                      :to to})))
@@ -139,9 +138,7 @@
   `view-name` may be a keyword, symbol, or string; keywords must be namespaced
   `:view/` so a misspelled designator fails here rather than as a missing var."
   [handler-ns view-name]
-  (when (and (keyword? view-name)
-             (not (malli/validate ViewKeyword
-                                  view-name)))
+  (when (and (keyword? view-name) (not (malli/validate ViewKeyword view-name)))
     (throw (ex-info (str "Views must be named with a :view/ keyword, got: "
                          view-name)
                     {:error     :invalid-view-keyword

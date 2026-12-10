@@ -62,15 +62,11 @@
 (defn- maybe-rewrite-sql
   "Rewrite compiled SQL query to work around SQLite limitations."
   [compiled-query]
-  (if (and (sequential? compiled-query)
-           (string? (first compiled-query)))
+  (if (and (sequential? compiled-query) (string? (first compiled-query)))
     (let [sql (first compiled-query)]
-      (if (or (str/starts-with? (str/upper-case sql)
-                                "UPDATE")
-              (str/starts-with? (str/upper-case sql)
-                                "DELETE"))
-        (into [(strip-table-alias sql)]
-              (rest compiled-query))
+      (if (or (str/starts-with? (str/upper-case sql) "UPDATE")
+              (str/starts-with? (str/upper-case sql) "DELETE"))
+        (into [(strip-table-alias sql)] (rest compiled-query))
         compiled-query))
     compiled-query))
 
@@ -140,11 +136,8 @@
             :toucan.query-type/insert.update-count
             model
             compiled-query)
-          (transduce (map (model/select-pks-fn model))
-                     rf
-                     rows))
-      (let [returning-query (append-returning-pks compiled-query
-                                                  model)
+          (transduce (map (model/select-pks-fn model)) rf rows))
+      (let [returning-query (append-returning-pks compiled-query model)
             xform (map (model/select-pks-fn model))]
         (pipeline/transduce-execute-with-connection (xform rf)
                                                     conn

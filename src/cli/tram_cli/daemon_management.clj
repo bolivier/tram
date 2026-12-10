@@ -13,8 +13,7 @@
     (try
       (let [pid (str/trim (slurp "/tmp/tram-daemon.pid"))]
         (when pid
-          (p/sh (str "sudo kill "
-                     pid))))
+          (p/sh (str "sudo kill " pid))))
       (finally (fs/delete-if-exists "/tmp/tram-daemon.pid")))))
 
 (defn accepting? []
@@ -25,8 +24,7 @@
       false)))
 
 (defn start-daemon []
-  (when-not (or (accepting?)
-                (fs/exists? daemon-pid-file))
+  (when-not (or (accepting?) (fs/exists? daemon-pid-file))
     (let [proc (p/process {:out "tram-daemon.log"
                            :err "tram-daemon.log"}
                           "clj" "-M:dev"
@@ -34,8 +32,7 @@
       (when-let [pid (some-> proc
                              :proc
                              (.pid))]
-        (spit daemon-pid-file
-              pid)))))
+        (spit daemon-pid-file pid)))))
 
 (defn is-dead? []
   (and (not (accepting?)) (not (fs/exists? daemon-pid-file))))

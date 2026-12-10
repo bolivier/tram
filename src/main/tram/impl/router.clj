@@ -119,8 +119,7 @@
       (update :handler
               (fn [handler]
                 (if (symbol? handler)
-                  (list 'var
-                        handler)
+                  (list 'var handler)
                   handler)))))
 
 (m/defmethod ->handler-spec :list
@@ -155,8 +154,7 @@
                               (let [layout-value (get route k)]
                                 (if (keyword? layout-value)
                                   (list `layout-interceptor
-                                        (lang/view-symbol *ns*
-                                                          layout-value))
+                                        (lang/view-symbol *ns* layout-value))
                                   `(layout-interceptor ~layout-value))))))
 
               (verb? k) (update route k ->handler-spec)
@@ -173,6 +171,5 @@
       (-> zipper
           zip/root)
       (recur (zip/next (if (route? (zip/node zipper))
-                         (zip/edit zipper
-                                   f)
+                         (zip/edit zipper f)
                          zipper))))))

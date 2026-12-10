@@ -41,8 +41,7 @@
     (update request
             :parameters
             merge
-            (coercion/coerce-request coercers
-                                     request))
+            (coercion/coerce-request coercers request))
     request))
 
 (def ^:private multipart-parameter-coercion
@@ -64,12 +63,10 @@
   ([options]
    {:name    :tram/multipart
     :compile (fn [{:keys [parameters coercion]} opts]
-               (let [coercers (when (and coercion
-                                         (:multipart parameters))
+               (let [coercers (when (and coercion (:multipart parameters))
                                 (coercion/request-coercers
                                   coercion
-                                  (select-keys parameters
-                                               [:multipart])
+                                  (select-keys parameters [:multipart])
                                   (assoc opts
                                     ::coercion/parameter-coercion
                                     multipart-parameter-coercion)))]

@@ -99,11 +99,9 @@
   | `:page-wrapper` | one-arg fn wrapping body hiccup in a full html page |"
   [{:keys [page-wrapper]
     :as   opts}]
-  (when-not (m/validate render-opts-schema
-                        opts)
+  (when-not (m/validate render-opts-schema opts)
     (throw (ex-info (str "Invalid opts for tram.rendering/render: "
-                         (me/humanize (m/explain render-opts-schema
-                                                 opts)))
+                         (me/humanize (m/explain render-opts-schema opts)))
                     {:opts opts})))
   [sse/stream-response-interceptor
    expand-header-routes-interceptor

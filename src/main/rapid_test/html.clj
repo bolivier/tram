@@ -13,9 +13,7 @@
 
 (defn render [hiccup]
   (walk/prewalk (fn [node]
-                  (if (and (vector? node)
-                           (fn? (first node)))
-                    (apply (first node)
-                      (rest node))
+                  (if (and (vector? node) (fn? (first node)))
+                    (apply (first node) (rest node))
                     node))
                 hiccup))

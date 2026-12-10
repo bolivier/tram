@@ -37,8 +37,9 @@
 (deftest frame->directive-reads-the-directive-from-its-data-test
   (is (= {:do :dom/morph
           :dom/content "<p id=\"a\">a</p>"}
-         (sut/frame->directive {:data ["{:do :dom/morph :dom/content \"<p id=\\\"a\\\">a</p>\"}"]
-                              :event "dom/morph"}))))
+         (sut/frame->directive
+           {:data  ["{:do :dom/morph :dom/content \"<p id=\\\"a\\\">a</p>\"}"]
+            :event "dom/morph"}))))
 
 (deftest frame->directive-ignores-a-frame-with-nothing-to-run-test
   (is (nil? (sut/frame->directive {:data ["{}"]})))

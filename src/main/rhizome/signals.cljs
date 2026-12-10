@@ -17,12 +17,9 @@
   A listener can mount before the element that owns the signal, because mount
   order is registry order and not document order."
   [registry key]
-  (if (contains? registry
-                 key)
+  (if (contains? registry key)
     registry
-    (assoc registry
-      key (->registry-entry key
-                            nil))))
+    (assoc registry key (->registry-entry key nil))))
 
 (defn value
   "The current value of signal `key`, or nil when it has none."

@@ -47,12 +47,9 @@
   (when cookie-header
     (into {}
           (comp (map str/trim)
-                (map #(str/split %
-                                 #"="
-                                 2))
+                (map #(str/split % #"=" 2))
                 (filter #(= 2 (count %))))
-          (str/split cookie-header
-                     #";"))))
+          (str/split cookie-header #";"))))
 
 (defn- get-csrf-cookie
   "Extract the signed CSRF token from request cookies."
@@ -113,8 +110,7 @@
                      (let [request       (:request ctx)
                            signed-cookie (get-csrf-cookie request)
                            cookie-token  (when signed-cookie
-                                           (unsign-token secret
-                                                         signed-cookie))
+                                           (unsign-token secret signed-cookie))
                            token         (or cookie-token (generate-token))
                            request       (assoc request :csrf-token token)
                            ctx           (assoc ctx :request request)]
@@ -169,10 +165,8 @@
   | `:secret` | stable secret key used to sign CSRF tokens |"
   [{:keys [secret]
     :as   opts}]
-  (when-not (m/validate security-opts-schema
-                        opts)
+  (when-not (m/validate security-opts-schema opts)
     (throw (ex-info (str "Invalid opts for tram.csrf/security: "
-                         (me/humanize (m/explain security-opts-schema
-                                                 opts)))
+                         (me/humanize (m/explain security-opts-schema opts)))
                     {:opts opts})))
   [(csrf-interceptor secret)])

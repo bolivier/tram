@@ -85,17 +85,14 @@
     (io/file "starter-template")
     (let [download-dir (io/file (str (fs/temp-dir)))]
       (println "Cloning Tram git repo")
-      (fs/delete-tree (io/file download-dir
-                               "tram"))
+      (fs/delete-tree (io/file download-dir "tram"))
       (try
         (p/shell {:dir download-dir}
                  "git clone https://github.com/bolivier/tram.git")
         (catch Exception _
           (println "Could not download Tram starter template.")
           (System/exit 1)))
-      (io/file download-dir
-               "tram"
-               "starter-template"))))
+      (io/file download-dir "tram" "starter-template"))))
 
 (defn render-new-project-template [project-name]
   (validate-project-name! project-name)

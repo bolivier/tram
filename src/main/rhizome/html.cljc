@@ -131,11 +131,7 @@
 (defn kw->string [kw]
   (if (simple-keyword? kw)
     (name kw)
-    (str (str/replace (namespace kw)
-                      "."
-                      "_")
-         "___"
-         (name kw))))
+    (str (str/replace (namespace kw) "." "_") "___" (name kw))))
 
 (defn stringify
   "Take a primitive, and turn it into a string."
@@ -166,17 +162,13 @@
    2. call `append!` on the maybe-transformed text value"
   [append! text]
   (let [text-str (stringify text)]
-    (if (or (not *escape?*)
-            (raw-string? text))
+    (if (or (not *escape?*) (raw-string? text))
       (append! text-str)
-      (let [some-replacement? (some char->replacement
-                                    text-str)]
+      (let [some-replacement? (some char->replacement text-str)]
         (if some-replacement?
-          (let [s (into []
-                        text-str)]
+          (let [s (into [] text-str)]
             (doseq [c s]
-              (append! (char->replacement c
-                                          c))))
+              (append! (char->replacement c c))))
           (append! text-str))))))
 
 (defmulti emit
@@ -285,19 +277,14 @@
   [append! k value]
   (cond
     (coll? value)
-    (do (append! (stringify k)
-                 "=\"")
-        (doseq [x (interpose " "
-                    value)]
-          (maybe-escape-html append!
-                             x))
+    (do (append! (stringify k) "=\"")
+        (doseq [x (interpose " " value)]
+          (maybe-escape-html append! x))
         (append! "\""))
 
     :else
-    (do (append! (stringify k)
-                 "=\"")
-        (maybe-escape-html append!
-                           value)
+    (do (append! (stringify k) "=\"")
+        (maybe-escape-html append! value)
         (append! "\""))))
 
 (defmethod emit-attr :default
@@ -314,9 +301,7 @@
   (doseq [[k value] attrs]
     (when (emittable-attr value)
       (append! " ")
-      (emit-attr append!
-                 k
-                 value))))
+      (emit-attr append! k value))))
 
 ;; lifted from hiccup.compiler
 (def ^{:doc "A list of elements that must be rendered without a closing tag."
@@ -334,13 +319,11 @@
       (let [tag-classes' (remove str/blank? tag-classes)]
         (append! "<")
         (append! ^String (name tag))
-        (when (or tag-id
-                  (not-empty tag-classes'))
+        (when (or tag-id (not-empty tag-classes'))
           (emit-attrs append!
                       {:id    tag-id
                        :class tag-classes'}))
-        (if (contains? void-tags
-                       (name tag))
+        (if (contains? void-tags (name tag))
           (append! " />")
           (append! ">"))))
     ;;children
@@ -348,11 +331,8 @@
       (emit append! c opts))
     ;;closing tags
     (doseq [[tag] (reverse tag-infos)]
-      (when-not (contains? void-tags
-                           (name tag))
-        (append! "</"
-                 (name tag)
-                 ">")))))
+      (when-not (contains? void-tags (name tag))
+        (append! "</" (name tag) ">")))))
 
 (defmethod emit :tag-node
   [append! {{{:keys [tag attrs children]} :values} :value}
@@ -376,21 +356,17 @@
       (append! "<")
       (append! ^String (name tag))
       (if attrs
-        (emit-attrs append!
-                    attrs)
+        (emit-attrs append! attrs)
         (emit-attrs append!
                     {:id    tag-id
-                     :class (remove str/blank?
-                              tag-classes)}))
-      (if (contains? void-tags
-                     (name tag))
+                     :class (remove str/blank? tag-classes)}))
+      (if (contains? void-tags (name tag))
         (append! " />")
         (append! ">")))
     (doseq [c children]
       (emit append! c opts))
     (doseq [[tag] (reverse tag-infos')]
-      (when-not (contains? void-tags
-                           (name tag))
+      (when-not (contains? void-tags (name tag))
         (append! "</")
         (append! ^String (name tag))
         (append! ">")))))
@@ -477,8 +453,7 @@
              append! (fn append! [& strings]
                        (doseq [s     strings
                                :when s]
-                         (sb-append! sb
-                                     s)))]
+                         (sb-append! sb s)))]
          (emit append!
                parsed
                {:allow-raw allow-raw

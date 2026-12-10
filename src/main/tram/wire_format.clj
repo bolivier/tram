@@ -61,12 +61,13 @@
 
   Note, this assumes that the router is also constructed with the muuntaja
   formatter that converts form data into body-params."
-  (rcm/create
-    (update-in rcm/default-options
-               [:transformers :body :formats]
-               assoc
-               "application/x-www-form-urlencoded" string->vector-transformer-provider
-               "application/edn"                   rcm/string-transformer-provider)))
+  (rcm/create (update-in rcm/default-options
+                         [:transformers :body :formats]
+                         assoc
+                         "application/x-www-form-urlencoded"
+                         string->vector-transformer-provider
+
+                         "application/edn" rcm/string-transformer-provider)))
 
 (def json-casing-interceptor
   {:name  :tram/json-casing
@@ -166,9 +167,7 @@
   arrives as a vector, because ring collects repeated part names."
   [value]
   (if (sequential? value)
-    (and (seq value)
-         (every? uploaded-file?
-                 value))
+    (and (seq value) (every? uploaded-file? value))
     (uploaded-file? value)))
 
 (defn- merge-file-parts [params edn-part]

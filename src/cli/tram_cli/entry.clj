@@ -60,19 +60,12 @@ tram help               print this menu
   (and (vector? node) (map? (second node)) (some? (get-in node [1 prop]))))
 
 (defn convert-id-to-hash-notation [node]
-  (if (hiccup-has-prop? node
-                        :id)
+  (if (hiccup-has-prop? node :id)
     (let [tag      (first node)
           props    (second node)
-          new-tag  (keyword (str (name tag)
-                                 "#"
-                                 (:id props)))
-          children (drop 2
-                         node)]
-      (into [new-tag
-             (dissoc props
-               :id)]
-            children))
+          new-tag  (keyword (str (name tag) "#" (:id props)))
+          children (drop 2 node)]
+      (into [new-tag (dissoc props :id)] children))
     node))
 
 (defn keyword-safe-class?
@@ -82,42 +75,27 @@ tram help               print this menu
   (re-matches #"[A-Za-z0-9_-]+" class))
 
 (defn convert-classes-to-dot-notation [node]
-  (if (hiccup-has-prop? node
-                        :class)
+  (if (hiccup-has-prop? node :class)
     (let [tag (first node)
           props (second node)
-          classes (remove str/blank?
-                    (str/split (:class props)
-                               #"\s+"))
+          classes (remove str/blank? (str/split (:class props) #"\s+"))
           {safe   true
            unsafe false}
-          (group-by (comp boolean
-                          keyword-safe-class?)
-                    classes)
+          (group-by (comp boolean keyword-safe-class?) classes)
 
           new-tag (if (seq safe)
-                    (keyword (str (name tag)
-                                  "."
-                                  (str/join "."
-                                            safe)))
+                    (keyword (str (name tag) "." (str/join "." safe)))
                     tag)
           new-props (if (seq unsafe)
-                      (assoc props
-                        :class (str/join " "
-                                         unsafe))
-                      (dissoc props
-                        :class))
-          children (drop 2
-                         node)]
-      (into [new-tag new-props]
-            children))
+                      (assoc props :class (str/join " " unsafe))
+                      (dissoc props :class))
+          children (drop 2 node)]
+      (into [new-tag new-props] children))
     node))
 
 (defn remove-empty-from-hiccup [node]
   (if (vector? node)
-    (into []
-          (remove empty-coll?
-            node))
+    (into [] (remove empty-coll? node))
     node))
 
 (defn get-clipboard-contents []
@@ -198,9 +176,7 @@ tram help               print this menu
     :fn   (fn [{:keys [args]}]
             (if (empty? args)
               (do-show-help args)
-              (p/shell (str "clojure -M:tram "
-                            (str/join " "
-                                      args)))))}])
+              (p/shell (str "clojure -M:tram " (str/join " " args)))))}])
 
 (defn -main [& cli-args]
   (cli/dispatch cmd-table cli-args {}))

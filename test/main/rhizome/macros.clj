@@ -17,12 +17,9 @@
                                           ~pred
                                           (catch :default _#
                                             false))
-                                        (>= (js/Date.now)
-                                            deadline#))
-                                  (resolve# (cljs.test/is ~pred
-                                                          ~msg))
-                                  (js/setTimeout check#
-                                                 ~interval)))]
+                                        (>= (js/Date.now) deadline#))
+                                  (resolve# (cljs.test/is ~pred ~msg))
+                                  (js/setTimeout check# ~interval)))]
                         (check#)))))))
 
 (defmacro with-html

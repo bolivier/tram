@@ -21,30 +21,17 @@
         (seq children)
         (let [c (first maybe-children)]
           (cond
-            (or (nil? c)
-                (map? c))
-            (recur children
-                   (rest maybe-children))
-
-            (seq? c)
-            (recur children
-                   (concat c
-                           (rest maybe-children)))
-
-            :else
-            (recur (conj children
-                         c)
-                   (rest maybe-children))))))))
+            (or (nil? c) (map? c)) (recur children (rest maybe-children))
+            (seq? c) (recur children (concat c (rest maybe-children)))
+            :else (recur (conj children c) (rest maybe-children))))))))
 
 (defn make-node
   "Rebuilds a hiccup node from the original node + new children."
   [node new-children]
   (let [[tag maybe-props & _more] node]
     (if (props-map? maybe-props)
-      (into [tag maybe-props]
-            new-children)
-      (into [tag]
-            new-children))))
+      (into [tag maybe-props] new-children)
+      (into [tag] new-children))))
 
 (defn hiccup-zipper
   "Creates a zipper over a hiccup tree.

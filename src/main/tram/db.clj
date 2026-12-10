@@ -80,8 +80,7 @@
           meta      (.getParameterMetaData stmt)
           type-name (.getParameterTypeName meta idx)]
       (if-let [_elem-type (when (= (first type-name) \_)
-                            (apply str
-                              (rest type-name)))]
+                            (apply str (rest type-name)))]
         (.setObject stmt idx (.createArrayOf conn String (to-array v)))
         (.setObject stmt idx (clj->jsonb v))))))
 

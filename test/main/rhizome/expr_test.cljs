@@ -69,15 +69,14 @@
 
 (deftest show-follows-a-negated-expression-test
   (core/init)
-  (with-html [el
-              [:div
-               [:span {:rhizome.core/show "(not (signal :filename))"}
-                "drop a file"]
-               [:input {:rhizome.core/bind "[:filename nil]"}]]]
-             (mount/mount! el)
-             (let [span  (.querySelector el "span")
-                   input (.querySelector el "input")]
-               (is (= "" (.. span -style -display))
-                   "no filename yet, so the prompt shows")
-               (tu/type! input "book.edn")
-               (is (= "none" (.. span -style -display))))))
+  (with-html [el [:div
+                  [:span {:rhizome.core/show "(not (signal :filename))"}
+                   "drop a file"]
+                  [:input {:rhizome.core/bind "[:filename nil]"}]]]
+    (mount/mount! el)
+    (let [span  (.querySelector el "span")
+          input (.querySelector el "input")]
+      (is (= "" (.. span -style -display))
+          "no filename yet, so the prompt shows")
+      (tu/type! input "book.edn")
+      (is (= "none" (.. span -style -display))))))

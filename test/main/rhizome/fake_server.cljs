@@ -24,8 +24,7 @@
       (.startsWith "multipart/form-data")))
 
 (defn- part-value [value]
-  (if (instance? js/File
-                 value)
+  (if (instance? js/File value)
     {:filename     (.-name value)
      :content-type (.-type value)
      :size         (.-size value)
@@ -38,8 +37,7 @@
   [form-data]
   (reduce (fn [acc [part-name value]]
             (let [value (part-value value)]
-              (if (contains? acc
-                             part-name)
+              (if (contains? acc part-name)
                 (update acc
                         part-name
                         (fn [seen]
@@ -47,8 +45,7 @@
                                   seen
                                   [seen])
                                 value)))
-                (assoc acc
-                  part-name value))))
+                (assoc acc part-name value))))
     {}
     (es6-iterator-seq (.entries form-data))))
 

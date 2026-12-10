@@ -115,8 +115,7 @@
                                     [model :belongs-to attribute :model]))]
     (if has-association
       nil ;; handled in simple hydrate
-      (or alias-model
-          (lang/modelize attribute)))))
+      (or alias-model (lang/modelize attribute)))))
 
 (defn qualified-column [table column]
   (keyword (str (name table) "." (name column))))

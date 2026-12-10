@@ -24,18 +24,12 @@
                        (let [marker      (first chars)
                              [value rst] (split-with (complement marker?)
                                                      (rest chars))
-                             value       (apply str
-                                           value)]
-                         (recur (case marker
-                                  \# (update props
-                                             :id
-                                             #(or (:id %)
-                                                  (keyword value)))
-                                  \. (update props
-                                             :class
-                                             conj
-                                             value))
-                                rst))))]
+                             value       (apply str value)]
+                         (recur
+                           (case marker
+                             \# (update props :id #(or (:id %) (keyword value)))
+                             \. (update props :class conj value))
+                           rst))))]
     (omit-by #(or (nil? %) (= "" %))
              (update props :class #(str/join " " (remove nil? %))))))
 
@@ -66,8 +60,7 @@
         false
         (let [node (zip/node loc)]
           (if (and (vector? node)
-                   (contains? sectioning-tags
-                              (get-base-tag node)))
+                   (contains? sectioning-tags (get-base-tag node)))
             true
             (recur (zip/up loc))))))))
 
@@ -80,10 +73,8 @@
      sb
      (let [node (zip/node hzip)]
        (when (string? node)
-         (.append sb
-                  node))
-       (recur sb
-              (zip/next hzip))))))
+         (.append sb node))
+       (recur sb (zip/next hzip))))))
 
 (defn find-by-id
   "Traverse the hiccup tree to find the element with a matching :id attribute."

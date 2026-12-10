@@ -81,8 +81,7 @@
 
 (defn make-root-layout-fn [ctx]
   (if (uses-layout? (:request ctx))
-    (apply comp
-      (:layouts ctx))
+    (apply comp (:layouts ctx))
     identity))
 
 (defn- effective-template
@@ -128,8 +127,7 @@
      (fn [response] (>= 1 (count (filter content-key? (keys response)))))]]])
 
 (defn- validate-content! [uri response]
-  (when-not (m/validate response-content-schema
-                        response)
+  (when-not (m/validate response-content-schema response)
     (throw (ex-info (str "Route (" uri
                          ") returned an invalid response: "
                          (me/humanize (m/explain response-content-schema
@@ -170,18 +168,14 @@
     (if (owns-body? response)
       ctx
       (let [template (effective-template ctx)
-            view-fn  (or (content-view-fn response)
-                         (get-view-fn template
-                                      ctx))]
+            view-fn  (or (content-view-fn response) (get-view-fn template ctx))]
         (if-not view-fn
           (throw (ex-info (format "Route (%s) does not have a valid template."
                                   (:uri request))
                           {:error :missing-template
                            :uri (:uri request)
-                           :expected-template-ns (get-namespace template
-                                                                ctx)
-                           :expected-template-name (get-name template
-                                                             ctx)}))
+                           :expected-template-ns (get-namespace template ctx)
+                           :expected-template-name (get-name template ctx)}))
           (let [layout-fn (make-root-layout-fn ctx)]
             (update ctx
                     :response  assoc

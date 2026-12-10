@@ -240,13 +240,15 @@
     (is (= [:input {:id "username"}]
            (sut/get-by-label "Username"
                              [:div
-                              [:label {:for "username"} "Username"]
+                              [:label {:for "username"}
+                               "Username"]
                               [:input {:id "username"}]]))))
   (testing "label with keyword id"
     (is (= [:input#my-id]
            (sut/get-by-label "Username"
                              [:div
-                              [:label {:for :my-id} "Username"]
+                              [:label {:for :my-id}
+                               "Username"]
                               [:input#my-id]]))))
   (testing "wrapping label"
     (is (= [:input]
@@ -254,15 +256,18 @@
                              [:div
                               [:label "Username" [:input]]]))))
   (testing "aria-label"
-    (is (= [:button {:aria-label "Close"} "X"]
+    (is (= [:button {:aria-label "Close"}
+            "X"]
            (sut/get-by-label "Close"
                              [:div
-                              [:button {:aria-label "Close"} "X"]]))))
+                              [:button {:aria-label "Close"}
+                               "X"]]))))
   (testing "aria-labelledby"
     (is (= [:input {:aria-labelledby "name-label"}]
            (sut/get-by-label "Full Name"
                              [:div
-                              [:span {:id "name-label"} "Full Name"]
+                              [:span {:id "name-label"}
+                               "Full Name"]
                               [:input {:aria-labelledby "name-label"}]]))))
   (testing "returns nil when no label matches"
     (is (nil? (sut/get-by-label "Username"
@@ -270,16 +275,21 @@
   (testing "returns nil when label text doesn't match"
     (is (nil? (sut/get-by-label "Password"
                                 [:div
-                                 [:label {:for "username"} "Username"]
+                                 [:label {:for "username"}
+                                  "Username"]
                                  [:input {:id "username"}]])))))
 
 (deftest get-all-by-label-test
   (testing "returns all elements with matching label"
-    (is (= [[:input {:id "first"}] [:input {:id "second" :aria-label "Name"}]]
+    (is (= [[:input {:id "first"}]
+            [:input {:id         "second"
+                     :aria-label "Name"}]]
            (sut/get-all-by-label "Name"
                                  [:div
-                                  [:label {:for "first"} "Name"]
+                                  [:label {:for "first"}
+                                   "Name"]
                                   [:input {:id "first"}]
-                                  [:input {:id "second" :aria-label "Name"}]]))))
+                                  [:input {:id         "second"
+                                           :aria-label "Name"}]]))))
   (testing "returns empty vector when no matches"
     (is (= [] (sut/get-all-by-label "Username" [:div [:input]])))))

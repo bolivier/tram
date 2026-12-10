@@ -9,8 +9,8 @@
 
 (deftest with-html-mounts-and-cleans-up-test
   (with-html [root [:div#smoke-root [:span "hello"]]]
-             (is (= "smoke-root" (.-id root)))
-             (is (= "hello" (.-textContent root)))))
+    (is (= "smoke-root" (.-id root)))
+    (is (= "hello" (.-textContent root)))))
 
 (deftest fake-server-round-trip-test
   (fake-server/use-handlers fake-server/server
@@ -27,9 +27,9 @@
 
 (deftest fire!-dispatches-test
   (with-html [root [:button#clicker "go"]]
-             (let [clicks (atom 0)]
-               (.addEventListener root
-                                  "click"
-                                  #(swap! clicks inc))
-               (tu/fire! root "click")
-               (is (= 1 @clicks)))))
+    (let [clicks (atom 0)]
+      (.addEventListener root
+                         "click"
+                         #(swap! clicks inc))
+      (tu/fire! root "click")
+      (is (= 1 @clicks)))))

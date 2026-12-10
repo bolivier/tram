@@ -25,8 +25,7 @@
 (defn read-reply [in session id]
   (loop []
     (let [msg (read-msg (b/read-bencode in))]
-      (if (and (= (:session msg) session)
-               (= (:id msg) id))
+      (if (and (= (:session msg) session) (= (:id msg) id))
         msg
         (recur)))))
 
@@ -71,8 +70,7 @@
             (prn resp))
           (let [m (cond-> (update m :responses conj resp)
                     value (update :vals conj value))]
-            (when-not (some #{"done"}
-                            status)
+            (when-not (some #{"done"} status)
               (recur m))))))
     (catch java.net.ConnectException _
       (println "The tram server isn't running."))))

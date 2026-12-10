@@ -22,9 +22,7 @@
     (if (= :li tag)
       (let [parent-el (when-let [parent (zip/up hzip)]
                         (util/get-base-tag (zip/node parent)))]
-        (or (= parent-el :ol)
-            (= parent-el :ul)
-            (= parent-el :menu)))
+        (or (= parent-el :ol) (= parent-el :ul) (= parent-el :menu)))
       false)))
 
 (def ^:private simple-role->tags
@@ -158,10 +156,8 @@
        nil
        (let [node (zip/node hzip)]
          (if (and (not (string? node))
-                  (role-match? role
-                               hzip)
-                  (util/matches-options? node
-                                         opts))
+                  (role-match? role hzip)
+                  (util/matches-options? node opts))
            node
            (recur (zip/next hzip))))))))
 
@@ -175,15 +171,10 @@
        results
        (let [node (zip/node hzip)]
          (if (and (not (string? node))
-                  (role-match? role
-                               hzip)
-                  (util/matches-options? node
-                                         opts))
-           (recur (zip/next hzip)
-                  (conj results
-                        node))
-           (recur (zip/next hzip)
-                  results)))))))
+                  (role-match? role hzip)
+                  (util/matches-options? node opts))
+           (recur (zip/next hzip) (conj results node))
+           (recur (zip/next hzip) results)))))))
 (comment
   (def hiccup
     [:input.inpt#my-id])

@@ -136,8 +136,7 @@
         (-> response
             (assoc
               :status code)
-            (assoc-in [:headers "location"]
-                      target)))
+            (assoc-in [:headers "location"] target)))
 
       :else
       (malformed-redirect!

@@ -23,14 +23,10 @@
 
 (defn init []
   ;; mount point some DOM tests may rely on; harmless if unused
-  (when-not (.getElementById js/document
-                             "test-root")
-    (let [d (.createElement js/document
-                            "div")]
-      (set! (.-id d)
-            "test-root")
-      (.appendChild (.-body js/document)
-                    d))))
+  (when-not (.getElementById js/document "test-root")
+    (let [d (.createElement js/document "div")]
+      (set! (.-id d) "test-root")
+      (.appendChild (.-body js/document) d))))
 
 (defn- var->name [v]
   (let [{:keys [ns name]} (meta v)]

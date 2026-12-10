@@ -20,12 +20,9 @@
 (defrecord Interceptor [name enter leave error])
 
 (defn- set-result [ctx response]
-  (if (instance? Exception
-                 response)
-    (assoc ctx
-      :error response)
-    (assoc ctx
-      :response response)))
+  (if (instance? Exception response)
+    (assoc ctx :error response)
+    (assoc ctx :response response)))
 
 (defn- handler-enter [handler]
   (fn [ctx] (set-result ctx (handler (:request ctx)))))
@@ -56,13 +53,10 @@
   clojure.lang.PersistentQueue/EMPTY)
 
 (defn- into-queue [interceptors]
-  (if (instance? clojure.lang.PersistentQueue
-                 interceptors)
+  (if (instance? clojure.lang.PersistentQueue interceptors)
     interceptors
     (when (seq interceptors)
-      (into empty-queue
-            (keep ->interceptor)
-            interceptors))))
+      (into empty-queue (keep ->interceptor) interceptors))))
 
 (defn- invalid-context [ctx stage]
   (ex-info (str "Unsupported Context on " stage " - " (pr-str ctx))
@@ -77,9 +71,7 @@
                    (stage-fn ctx))]
       (if (map? result)
         result
-        (assoc ctx
-          :error (invalid-context result
-                                  stage))))
+        (assoc ctx :error (invalid-context result stage))))
     (catch Exception e
       (assoc ctx :error e))))
 
