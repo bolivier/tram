@@ -47,6 +47,20 @@
    :template template
    :locals   locals})
 
+(defn add-class
+  "An event that adds `classname` to the element with `target-id`."
+  [target-id classname]
+  {:do :dom/add-class
+   :dom/target-id target-id
+   :dom/classname classname})
+
+(defn remove-class
+  "An event that removes `classname` from the element with `target-id`."
+  [target-id classname]
+  {:do :dom/remove-class
+   :dom/target-id target-id
+   :dom/classname classname})
+
 ;; [TODO] update this. event should not duplicate :do. Idk what it needs to be
 ;; rn.
 (defn frame

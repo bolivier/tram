@@ -264,3 +264,8 @@
   [el event cb]
   (.addEventListener el (event/->dom-event event) cb))
 
+(defn add-class [el classname]
+  (.add (.-classList el) classname))
+
+(defn remove-class [el classname]
+  (.remove (.-classList el) classname))

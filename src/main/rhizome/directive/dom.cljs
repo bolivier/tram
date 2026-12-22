@@ -44,6 +44,17 @@
         (pr-str (.-id element))
         element))))
 
+(defmethod execute :dom/add-class
+  [{:dom/keys [target-id classname]}]
+  (let [el (js/document.getElementById target-id)]
+    (dom/add-class el classname)))
+
+(defmethod execute :dom/remove-class
+  [{:dom/keys [target-id classname]}]
+  (let [el (js/document.getElementById target-id)]
+    (dom/remove-class el classname)))
+
+;; TODO: change container-id to target-id
 (defmethod execute :dom/append
   [{:dom/keys [content container-id]}]
   (doseq [element (parse-fragment content)]

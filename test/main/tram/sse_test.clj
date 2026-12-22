@@ -53,7 +53,15 @@
   (is (match? {:do       :dom/morph
                :locals   {:row 1}
                :template :view/import-row}
-              (sut/render :view/import-row {:row 1}))))
+              (sut/render :view/import-row {:row 1})))
+  (is (match? {:do :dom/add-class
+               :dom/target-id "row-4"
+               :dom/classname "active"}
+              (sut/add-class "row-4" "active")))
+  (is (match? {:do :dom/remove-class
+               :dom/target-id "row-4"
+               :dom/classname "active"}
+              (sut/remove-class "row-4" "active"))))
 
 (deftest drains-a-seq-source-test
   (let [emitter (recording-emitter)]
