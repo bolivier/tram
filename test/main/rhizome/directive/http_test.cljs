@@ -157,6 +157,23 @@
                      (is (= "letters of transit" text)))
                    (done))))))
 
+(deftest a-directive-body-posts-as-edn-test
+  (let [seen (atom nil)]
+    (fake-server/use-handlers fake-server/server
+                              (fake-server/make-handlers
+                                "/http-test/body"
+                                {:post (fn [req]
+                                         (reset! seen req)
+                                         {:body [:p "ok"]})}))
+    (execute {:do        :http/post
+              :http/url  "/http-test/body"
+              :http/body {:applicant "Victor Laszlo"}})
+    (async done
+           (p/do
+             (is (eventually (= {:applicant "Victor Laszlo"} (:body @seen))))
+             (is (= "application/edn" (get-in @seen [:headers "content-type"])))
+             (done)))))
+
 
 (deftest request-sets-pending-signal-test
   (behaviors/register! behaviors/on-submit)

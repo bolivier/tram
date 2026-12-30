@@ -72,9 +72,10 @@
   (when event
     (.preventDefault event))
   (let [{:keys [body content-type]} (when (not= :get method)
-                                      (or {:body         (pr-str body)
-                                           :content-type "application/edn"}
-                                          (request-body el)))
+                                      (if (some? body)
+                                        {:body         (pr-str body)
+                                         :content-type "application/edn"}
+                                        (request-body el)))
         token  (when (not= :get method)
                  (dom/csrf-token))
         params (cond-> {:method  (str/upper-case (name method))
