@@ -11,5 +11,5 @@
       (is (e2e/present? button))
       (is (= nil (e2e/attribute button "disabled")))
       (.click button)
-      (is (= "true" (e2e/attribute button "disabled")))
+      (is (= "" (e2e/attribute button "disabled")))
       (is (eventually (= nil (e2e/attribute button "disabled")))))))
